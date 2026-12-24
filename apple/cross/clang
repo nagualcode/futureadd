@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Apple's linker takes what -force_load brings before it opens any other
+# archive; lld goes in order. So those arguments go first.
+first=() rest=()
+for a in "$@"; do
+  case $a in -Wl,-force_load,*) first+=("$a") ;; *) rest+=("$a") ;; esac
+done
+exec clang "${first[@]}" "${rest[@]}"

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleExecutable</key>
+    <string>FutureAdd</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.jardimsonoro.futureadd.component</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>FutureAdd</string>
+    <key>CFBundlePackageType</key>
+    <string>BNDL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>@VERSION@</string>
+    <key>CFBundleVersion</key>
+    <string>@VERSION@</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>11.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>AudioComponents</key>
+    <array>
+        <dict>
+            <key>type</key>
+            <string>aufx</string>
+            <key>subtype</key>
+            <string>FtAd</string>
+            <key>manufacturer</key>
+            <string>JdSn</string>
+            <key>name</key>
+            <string>Jardim Sonoro: FutureAdd</string>
+            <key>description</key>
+            <string>A colour machine for guitars, keys and voices</string>
+            <key>version</key>
+            <integer>@AUVERSION@</integer>
+            <key>factoryFunction</key>
+            <string>TruceAUFactory</string>
+            <key>sandboxSafe</key>
+            <true/>
+            <key>tags</key>
+            <array>
+                <string>Effects</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>

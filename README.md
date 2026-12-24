@@ -2,7 +2,7 @@
 
 *Eleven figures on a wall, and one line drawn through ten of them.*
 
-AUv3 effect and player for macOS 13 and later, Apple Silicon and Intel.
+AUv3 effect and player for macOS 13 and later, and an Audio Unit v2 for macOS 11 and later. Apple Silicon and Intel.
 
 ![The wall, on paper](docs/screenshot.png)
 
@@ -97,6 +97,7 @@ They are evened out by measured loudness, so changing one for another does not c
 ```bash
 cargo test --release --lib --no-default-features --features rt-paranoid
 ./apple/build-macos.sh --install          # needs a Mac and the Command Line Tools
+./apple/cross/build-au2.sh                # the Audio Unit v2, on Linux, with no Apple SDK
 python3 tools/gen_params.py               # the one list of controls
 python3 tools/gen_presets.py              # the presets
 ```

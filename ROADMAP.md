@@ -12,6 +12,8 @@ Written December 2026.
 
 ## Missing
 
+- [ ] Run the cross-built Audio Unit v2 on a Mac: `auval`, then a DAW. It has only been checked from outside.
+- [ ] AUv2 and AUv3 carry the same codes; decide which one a machine should have.
 - [ ] Signing with a Developer ID and notarisation. Until then `install.sh` is needed.
 - [ ] VoiceOver over the canvas (the parameters are there for the host, the drawing is silent).
 - [ ] A second Tide.

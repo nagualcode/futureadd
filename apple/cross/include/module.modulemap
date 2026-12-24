@@ -1,0 +1,2 @@
+module AppKit { header "AppKit/AppKit.h" export * }
+module AudioToolbox { header "AudioToolbox/AudioToolbox.h" export * }
