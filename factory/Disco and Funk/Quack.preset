@@ -1,0 +1,29 @@
+uuid = "473f880b-0e3c-5646-b1b7-051a75fb8479"
+name = "Quack"
+category = "Disco and Funk"
+author = "Jardim Sonoro"
+comment = "It says what you pick."
+
+[params]
+wah_on = 1
+wah_type = 0
+wah_pedal = 0.1
+wah_touch = 0.85
+comp_on = 1
+comp_sustain = 0.5
+comp_attack = 6
+comp_tone = 0.5
+amp_type = 1
+amp_gain = 0.3
+amp_bass = 0.5
+amp_mid = 0.5
+amp_treble = 0.6
+amp_presence = 0.4
+cab_type = 3
+cab_mic = 0.35
+reverb_type = 0
+reverb_decay = 0.5
+reverb_mix = 0.12
+reverb_damp = 0.45
+reverb_predelay = 12
+output = 0.6

@@ -1,0 +1,30 @@
+uuid = "ddd4362a-2f03-5acc-b738-d5e7fb2ebc7c"
+name = "Eleven Billion Streams"
+category = "Pop of Today"
+author = "Jardim Sonoro"
+comment = "Four chords. You know which."
+
+[params]
+comp_on = 1
+comp_sustain = 0.65
+comp_attack = 14
+comp_tone = 0.55
+amp_type = 11
+amp_gain = 0.4
+amp_bass = 0.5
+amp_mid = 0.4
+amp_treble = 0.55
+amp_presence = 0.5
+cab_type = 11
+cab_mic = 0.35
+reverb_type = 0
+reverb_decay = 0.7
+reverb_mix = 0.16
+reverb_damp = 0.45
+reverb_predelay = 12
+eq_on = 1
+eq_bass = 1
+eq_mid = -1
+eq_mid_freq = 400
+eq_treble = 2
+output = -1.4

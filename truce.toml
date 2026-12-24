@@ -1,0 +1,16 @@
+[vendor]
+name = "Jardim Sonoro"
+id = "com.jardimsonoro"
+url = "https://github.com/nagualcode/futureadd"
+au_manufacturer = "JdSn"
+
+[[plugin]]
+name = "FutureAdd"
+bundle_id = "futureadd"
+crate = "futureadd"
+category = "effect"
+au_type = "aufx"
+description = "A colour machine for guitars, keys and voices: ten figures on a wall and one line drawn through them."
+fourcc = "FtAd"
+au_tag = "Effects"
+vst3_subcategory = "Distortion"

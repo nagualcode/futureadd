@@ -1,0 +1,26 @@
+uuid = "72bb5925-fe52-5af7-a38c-7dbccc83fe74"
+name = "Quiet Loud Quiet"
+category = "Guitars of the Nineties"
+author = "Jardim Sonoro"
+comment = "This is the loud."
+
+[params]
+stomp_on = 1
+stomp_type = 5
+stomp_gain = 0.6
+stomp_tone = 0.5
+stomp_level = 0
+amp_type = 4
+amp_gain = 0.4
+amp_bass = 0.5
+amp_mid = 0.5
+amp_treble = 0.55
+amp_presence = 0.4
+cab_type = 8
+cab_mic = 0.35
+reverb_type = 0
+reverb_decay = 0.7
+reverb_mix = 0.14
+reverb_damp = 0.45
+reverb_predelay = 12
+output = -0.6

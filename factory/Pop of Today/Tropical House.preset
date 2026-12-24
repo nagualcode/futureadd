@@ -1,0 +1,37 @@
+uuid = "a322d561-4693-5dc6-be73-56c2b062b0df"
+name = "Tropical House"
+category = "Pop of Today"
+author = "Jardim Sonoro"
+comment = "A marimba could do this. It is not here."
+
+[params]
+comp_on = 1
+comp_sustain = 0.6
+comp_attack = 8
+comp_tone = 0.5
+amp_type = 2
+amp_gain = 0.3
+amp_bass = 0.5
+amp_mid = 0.45
+amp_treble = 0.55
+amp_presence = 0.4
+cab_type = 5
+cab_mic = 0.35
+delay_on = 1
+delay_type = 3
+delay_feedback = 0.45
+delay_mix = 0.32
+delay_tone = 0.6
+delay_duck = 0
+delay_sync = 4
+reverb_type = 1
+reverb_decay = 2.6
+reverb_mix = 0.3
+reverb_damp = 0.45
+reverb_predelay = 12
+eq_on = 1
+eq_bass = -3
+eq_mid = 0
+eq_mid_freq = 800
+eq_treble = 1
+output = -1.2

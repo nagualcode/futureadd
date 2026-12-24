@@ -1,0 +1,32 @@
+uuid = "cb62309d-e9b1-5da8-8ac9-52dff5233147"
+name = "Roller Rink"
+category = "Sixties and Seventies"
+author = "Jardim Sonoro"
+comment = "Twelve strings, or a good story about them."
+
+[params]
+comp_on = 1
+comp_sustain = 0.6
+comp_attack = 10
+comp_tone = 0.7
+amp_type = 3
+amp_gain = 0.2
+amp_bass = 0.35
+amp_mid = 0.45
+amp_treble = 0.75
+amp_presence = 0.6
+cab_type = 2
+cab_mic = 0.35
+motion_on = 1
+motion_type = 8
+motion_rate = 1
+motion_depth = 0.35
+motion_colour = 0.8
+motion_mix = 0.5
+motion_pre = 0
+reverb_type = 1
+reverb_decay = 1.6
+reverb_mix = 0.2
+reverb_damp = 0.45
+reverb_predelay = 12
+output = -2.9

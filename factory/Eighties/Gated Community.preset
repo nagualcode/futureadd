@@ -1,0 +1,29 @@
+uuid = "91efd79d-927f-53b0-b0b3-60215d4d7327"
+name = "Gated Community"
+category = "Eighties"
+author = "Jardim Sonoro"
+comment = "The room is enormous and closes at once."
+
+[params]
+gate_on = 1
+gate_threshold = -38
+gate_release = 45
+amp_type = 5
+amp_gain = 0.5
+amp_bass = 0.5
+amp_mid = 0.5
+amp_treble = 0.6
+amp_presence = 0.5
+cab_type = 7
+cab_mic = 0.35
+reverb_type = 2
+reverb_decay = 1.2
+reverb_mix = 0.55
+reverb_damp = 0.2
+reverb_predelay = 0
+eq_on = 1
+eq_bass = 2
+eq_mid = 0
+eq_mid_freq = 800
+eq_treble = 2
+output = 0.9

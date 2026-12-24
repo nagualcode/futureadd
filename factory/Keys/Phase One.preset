@@ -1,0 +1,28 @@
+uuid = "6c5c8a4d-f801-512a-967b-8fecffccf310"
+name = "Phase One"
+category = "Keys"
+author = "Jardim Sonoro"
+comment = "A chord with a slow handclap inside."
+
+[params]
+amp_type = 1
+amp_gain = 0.3
+amp_bass = 0.5
+amp_mid = 0.45
+amp_treble = 0.55
+amp_presence = 0.4
+cab_type = 11
+cab_mic = 0.35
+motion_on = 1
+motion_type = 3
+motion_rate = 0.28
+motion_depth = 0.8
+motion_colour = 0.5
+motion_mix = 0.5
+motion_pre = 0
+reverb_type = 2
+reverb_decay = 1.6
+reverb_mix = 0.2
+reverb_damp = 0.45
+reverb_predelay = 12
+output = 4.4

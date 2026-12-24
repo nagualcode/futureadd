@@ -1,0 +1,32 @@
+uuid = "f5bf9a5a-2e95-5e6a-b73f-003765e11048"
+name = "White Trousers"
+category = "Disco and Funk"
+author = "Jardim Sonoro"
+comment = "Clean enough to eat off."
+
+[params]
+comp_on = 1
+comp_sustain = 0.75
+comp_attack = 16
+comp_tone = 0.7
+amp_type = 11
+amp_gain = 0.5
+amp_bass = 0.4
+amp_mid = 0.5
+amp_treble = 0.6
+amp_presence = 0.5
+cab_type = 11
+cab_mic = 0.35
+motion_on = 1
+motion_type = 0
+motion_rate = 0.4
+motion_depth = 0.35
+motion_colour = 0.5
+motion_mix = 0.3
+motion_pre = 0
+reverb_type = 0
+reverb_decay = 0.5
+reverb_mix = 0.12
+reverb_damp = 0.45
+reverb_predelay = 12
+output = -1.9

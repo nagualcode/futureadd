@@ -1,0 +1,36 @@
+uuid = "d58a10e6-8f82-50f8-83fc-18fa79f0d1cf"
+name = "Side Chain"
+category = "Pop of Today"
+author = "Jardim Sonoro"
+comment = "It bows to a kick drum that is not there."
+
+[params]
+comp_on = 1
+comp_sustain = 0.6
+comp_attack = 6
+comp_tone = 0.5
+amp_type = 11
+amp_gain = 0.5
+amp_bass = 0.5
+amp_mid = 0.5
+amp_treble = 0.55
+amp_presence = 0.5
+cab_type = 11
+cab_mic = 0.35
+motion_on = 1
+motion_type = 1
+motion_rate = 0.4
+motion_depth = 0.5
+motion_colour = 0.6
+motion_mix = 0.5
+motion_pre = 0
+tide_target = 7
+tide_wave = 1
+tide_rate = 2.0
+tide_depth = 0.9
+reverb_type = 2
+reverb_decay = 2.2
+reverb_mix = 0.28
+reverb_damp = 0.45
+reverb_predelay = 12
+output = 4.2

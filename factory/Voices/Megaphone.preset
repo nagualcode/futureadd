@@ -1,0 +1,25 @@
+uuid = "2519ef2e-eab4-5bfd-8e5c-691d66759bda"
+name = "Megaphone"
+category = "Voices"
+author = "Jardim Sonoro"
+comment = "To whom it may concern."
+
+[params]
+comp_on = 1
+comp_sustain = 0.7
+comp_attack = 2
+comp_tone = 0.5
+amp_type = 10
+amp_gain = 0.55
+amp_bass = 0.4
+amp_mid = 0.6
+amp_treble = 0.5
+amp_presence = 0.4
+cab_type = 10
+cab_mic = 0.35
+reverb_type = 0
+reverb_decay = 0.7
+reverb_mix = 0.16
+reverb_damp = 0.45
+reverb_predelay = 12
+output = -5.9

@@ -1,0 +1,94 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  test:
+    name: The sound, the numbers
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libx11-dev libx11-xcb-dev libxcb1-dev libxcb-icccm4-dev libxcb-dri2-0-dev libxcursor-dev libxkbcommon-dev libxkbcommon-x11-dev libgl1-mesa-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --release --lib --no-default-features --features rt-paranoid --locked
+
+  mac:
+    name: The Mac (Apple Silicon and Intel)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        env:
+          ARCHS: arm64 x86_64
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: ./apple/build-macos.sh
+      - name: In this process, with awkward hosts
+        run: ./apple/test-macos.sh
+      - name: Hang it on this wall
+        run: |
+          ./install.sh target/apple/FutureAdd.app
+          open /Applications/FutureAdd.app || true
+          sleep 8
+          pluginkit -m -v -p com.apple.AudioUnit-UI | grep -i futureadd
+      - name: auval
+        run: auval -strict -v aufx FtAd JdSn
+      - name: Out of this process, as a DAW does
+        run: target/apple/host-out out
+      - name: Look at it
+        if: always()
+        run: |
+          mkdir -p shots
+          screencapture -x shots/screen.png || true
+          pgrep -lf FutureAdd || true
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i future || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
+          if-no-files-found: ignore
+      - name: Wrap
+        run: |
+          V="$(sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)"
+          D="FutureAdd-macOS-v$V"
+          mkdir -p "dist/$D"
+          ditto target/apple/FutureAdd.app "dist/$D/FutureAdd.app"
+          cp install.sh uninstall.sh README.md LICENSE "dist/$D/"
+          ditto -c -k --sequesterRsrc --keepParent "dist/$D" "dist/$D.zip"
+          lipo -info target/apple/FutureAdd.app/Contents/PlugIns/FutureAddAUv3.appex/Contents/MacOS/FutureAddAUv3
+          ls -l dist/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FutureAdd-macOS
+          path: dist/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: [test, mac]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: FutureAdd-macOS
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: FutureAdd ${{ github.ref_name }}
+          draft: false
+          files: "*.zip"

@@ -1,0 +1,32 @@
+uuid = "421db18c-8f7f-5d72-b023-d6394c8b9e7a"
+name = "Champagne Strings"
+category = "Disco and Funk"
+author = "Jardim Sonoro"
+comment = "Three of you, moving together."
+
+[params]
+comp_on = 1
+comp_sustain = 0.6
+comp_attack = 10
+comp_tone = 0.65
+amp_type = 2
+amp_gain = 0.3
+amp_bass = 0.4
+amp_mid = 0.45
+amp_treble = 0.65
+amp_presence = 0.6
+cab_type = 5
+cab_mic = 0.35
+motion_on = 1
+motion_type = 1
+motion_rate = 0.5
+motion_depth = 0.55
+motion_colour = 0.6
+motion_mix = 0.6
+motion_pre = 0
+reverb_type = 1
+reverb_decay = 1.8
+reverb_mix = 0.22
+reverb_damp = 0.45
+reverb_predelay = 12
+output = -3.5

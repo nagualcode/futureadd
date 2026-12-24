@@ -1,0 +1,6 @@
+target/
+dist/
+renders/
+reference/
+__pycache__/
+*.DS_Store

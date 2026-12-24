@@ -1,0 +1,37 @@
+uuid = "42a2fbeb-2fc8-53ab-9321-a87c0853381b"
+name = "Chorus Drop"
+category = "Pop of Today"
+author = "Jardim Sonoro"
+comment = "Tight, wide and over in a bar."
+
+[params]
+gate_on = 1
+gate_threshold = -48
+gate_release = 50
+comp_on = 1
+comp_sustain = 0.6
+comp_attack = 5
+comp_tone = 0.5
+stomp_on = 1
+stomp_type = 2
+stomp_gain = 0.5
+stomp_tone = 0.6
+stomp_level = 0
+amp_type = 9
+amp_gain = 0.3
+amp_bass = 0.55
+amp_mid = 0.5
+amp_treble = 0.6
+amp_presence = 0.5
+cab_type = 9
+cab_mic = 0.35
+motion_on = 1
+motion_type = 8
+motion_rate = 1
+motion_depth = 0.5
+motion_colour = 0.8
+motion_mix = 0.5
+motion_pre = 0
+width = 1.4
+reverb_on = 0
+output = 0.9

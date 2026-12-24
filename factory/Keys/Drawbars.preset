@@ -1,0 +1,33 @@
+uuid = "ded608a7-b566-5454-b0cf-178319b7cc92"
+name = "Drawbars"
+category = "Keys"
+author = "Jardim Sonoro"
+comment = "It turns, so you do not have to."
+
+[params]
+stomp_on = 1
+stomp_type = 0
+stomp_gain = 0.4
+stomp_tone = 0.5
+stomp_level = 0
+amp_type = 0
+amp_gain = 0.4
+amp_bass = 0.5
+amp_mid = 0.5
+amp_treble = 0.5
+amp_presence = 0.3
+cab_type = 1
+cab_mic = 0.35
+motion_on = 1
+motion_type = 6
+motion_rate = 6.4
+motion_depth = 0.9
+motion_colour = 0.5
+motion_mix = 1
+motion_pre = 0
+reverb_type = 3
+reverb_decay = 1.6
+reverb_mix = 0.18
+reverb_damp = 0.45
+reverb_predelay = 12
+output = 2.2

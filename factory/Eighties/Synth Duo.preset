@@ -1,0 +1,34 @@
+uuid = "3f027855-8186-5487-9d25-c019b70cf7c1"
+name = "Synth Duo"
+category = "Eighties"
+author = "Jardim Sonoro"
+comment = "One of them never moves."
+
+[params]
+comp_on = 1
+comp_sustain = 0.7
+comp_attack = 4
+comp_tone = 0.6
+amp_on = 0
+cab_type = 11
+cab_mic = 0.35
+motion_on = 1
+motion_type = 1
+motion_rate = 0.7
+motion_depth = 0.6
+motion_colour = 0.7
+motion_mix = 0.65
+motion_pre = 0
+delay_on = 1
+delay_type = 3
+delay_feedback = 0.35
+delay_mix = 0.22
+delay_tone = 0.6
+delay_duck = 0
+delay_sync = 7
+reverb_type = 1
+reverb_decay = 2.2
+reverb_mix = 0.24
+reverb_damp = 0.45
+reverb_predelay = 12
+output = 4.8

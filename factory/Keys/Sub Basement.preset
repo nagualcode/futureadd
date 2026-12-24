@@ -1,0 +1,28 @@
+uuid = "81de73c5-e2c6-5e94-91a8-daf5168ed6c9"
+name = "Sub Basement"
+category = "Keys"
+author = "Jardim Sonoro"
+comment = "The octave below, for one finger."
+
+[params]
+comp_on = 1
+comp_sustain = 0.5
+comp_attack = 10
+comp_tone = 0.5
+stomp_on = 1
+stomp_type = 1
+stomp_gain = 0.3
+stomp_tone = 0.4
+stomp_level = 0
+amp_on = 0
+cab_type = 9
+cab_mic = 0.35
+motion_on = 1
+motion_type = 9
+motion_rate = 1
+motion_depth = 0.1
+motion_colour = 0.4
+motion_mix = 0.55
+motion_pre = 1
+reverb_on = 0
+output = 2.9

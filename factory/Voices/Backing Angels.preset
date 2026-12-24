@@ -1,0 +1,33 @@
+uuid = "67b39216-a1b2-5950-bc11-094ecca63edb"
+name = "Backing Angels"
+category = "Voices"
+author = "Jardim Sonoro"
+comment = "Behind you, on a riser."
+
+[params]
+comp_on = 1
+comp_sustain = 0.65
+comp_attack = 5
+comp_tone = 0.6
+amp_on = 0
+cab_type = 11
+cab_mic = 0.35
+motion_on = 1
+motion_type = 1
+motion_rate = 0.35
+motion_depth = 0.7
+motion_colour = 0.8
+motion_mix = 0.7
+motion_pre = 0
+reverb_type = 1
+reverb_decay = 3.8
+reverb_mix = 0.42
+reverb_damp = 0.35
+reverb_predelay = 20
+width = 1.5
+eq_on = 1
+eq_bass = -4
+eq_mid = 0
+eq_mid_freq = 800
+eq_treble = 3
+output = 2.2
