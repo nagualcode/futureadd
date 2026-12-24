@@ -6,6 +6,7 @@ use crate::params::{Controls, FutureParams, KEYS};
 use truce::prelude::*;
 
 pub struct Preset {
+    pub uuid: String,
     pub name: String,
     pub category: String,
     pub comment: String,
@@ -16,7 +17,7 @@ pub struct Preset {
 include!("preset_files.rs");
 
 fn parse(text: &str, open: &[f64]) -> Preset {
-    let mut p = Preset { name: String::new(), category: String::new(), comment: String::new(), values: open.to_vec() };
+    let mut p = Preset { uuid: String::new(), name: String::new(), category: String::new(), comment: String::new(), values: open.to_vec() };
     let mut inside = false;
     for line in text.lines().map(str::trim) {
         if line.starts_with('[') {
@@ -32,6 +33,7 @@ fn parse(text: &str, open: &[f64]) -> Preset {
         } else {
             let s = v.trim_matches('"').to_string();
             match k {
+                "uuid" => p.uuid = s,
                 "name" => p.name = s,
                 "category" => p.category = s,
                 "comment" => p.comment = s,

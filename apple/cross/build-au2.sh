@@ -54,11 +54,12 @@ mkdir -p "$B/MacOS" "$B/Resources/Presets"
 "$LIPO" -create "${libs[@]}" -output "$B/MacOS/FutureAdd"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@AUVERSION@/$(( (MA << 16) | (MI << 8) | PA ))/" apple/macOS/AUv2Info.plist > "$B/Info.plist"
 cp LICENSE "$B/Resources/"
-# In the order of the editor: hosts list them as they are numbered.
-find factory -name '*.preset' | while read -r p; do
-  c="$(basename "$(dirname "$p")")"
-  mkdir -p "$B/Resources/Presets/$c"
-  cargo truce preset convert "$p" "$B/Resources/Presets/$c/$(basename "$p" .preset).trucepreset" >/dev/null
+# With every control written out: a preset that says only what is different
+# would leave the rest as the last one had it.
+env -u SDKROOT -u TRUCE_AU_PLUGIN_ID cargo run --release --bin futureadd-render --no-default-features -- full "$OUT/full"
+(cd "$OUT/full" && find . -name '*.preset') | while read -r p; do
+  mkdir -p "$B/Resources/Presets/$(dirname "$p")"
+  cargo truce preset convert "$OUT/full/$p" "$B/Resources/Presets/${p%.preset}.trucepreset" >/dev/null </dev/null
 done
 rcodesign sign "$OUT/FutureAdd.component" 2>&1 | tail -2
 echo "Built $OUT/FutureAdd.component"

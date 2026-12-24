@@ -3,6 +3,8 @@
 //! `futureadd-render levels`: rewrites src/dsp/levels.rs.
 //! `futureadd-render presets [dir]`: a table of what every preset measures,
 //! and the wavs, if told where.
+//! `futureadd-render full <dir>`: the presets with every control written out, for
+//! hosts that would otherwise keep what the last one left behind.
 //! `futureadd-render speed`: how many times faster than time each preset runs.
 
 use futureadd::dsp::V;
@@ -104,6 +106,21 @@ fn main() {
                 }
             }
         }
+        Some("full") => {
+            let root = std::path::Path::new(a.get(2).expect("where to"));
+            for (i, p) in library().iter().enumerate() {
+                // Numbered, so that a host lists them in our order.
+                let family = library().iter().take(i + 1).fold((0, ""), |(n, last), q| if q.category == last { (n, last) } else { (n + 1, &q.category) }).0;
+                let dir = root.join(format!("{family:02} {}", p.category));
+                std::fs::create_dir_all(&dir).unwrap();
+                let mut t = format!("uuid = \"{}\"\nname = \"{}\"\ncategory = \"{}\"\nauthor = \"Jardim Sonoro\"\ncomment = \"{}\"\n\n[params]\n", p.uuid, p.name, p.category, p.comment);
+                for ((_, id), x) in futureadd::params::KEYS.iter().zip(&p.values) {
+                    t += &format!("{} = {x:?}\n", u32::from(*id));
+                }
+                let name: String = p.name.chars().map(|c| if c == 'ã' { 'a' } else { c }).collect();
+                std::fs::write(dir.join(format!("{:02} {name}.preset", i + 1)), t).unwrap();
+            }
+        }
         Some("speed") => {
             let mut worst = (f64::MAX, "");
             let mut sum = 0.0;
@@ -120,6 +137,6 @@ fn main() {
             }
             println!("mean {:.0}x, slowest {:.0}x ({})", library().len() as f64 / sum, worst.0, worst.1);
         }
-        _ => eprintln!("futureadd-render levels | presets [dir] | speed"),
+        _ => eprintln!("futureadd-render levels | presets [dir] | full <dir> | speed"),
     }
 }
