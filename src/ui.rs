@@ -312,6 +312,17 @@ struct Watch {
     whose: u64,
     alive: Arc<AtomicBool>,
     painted: Arc<AtomicU32>,
+    thread: Option<std::thread::JoinHandle<()>>,
+}
+
+impl Drop for Watch {
+    /// Nobody may be left running in a plug-in that a host takes away.
+    fn drop(&mut self) {
+        self.alive.store(false, Relaxed);
+        if let Some(t) = self.thread.take() {
+            let _ = t.join();
+        }
+    }
 }
 
 impl Watch {
@@ -345,6 +356,7 @@ impl Watch {
         if started.is_err() {
             self.alive.store(false, Relaxed);
         }
+        self.thread = started.ok();
     }
 
     fn watch(alive: &Arc<AtomicBool>, painted: &AtomicU32, live: &Live, ctx: &egui::Context) {
@@ -1014,9 +1026,9 @@ mod tests {
         // Closed, and forgotten: its thread goes too.
         let alive = Arc::downgrade(&r.wall.watch.alive);
         assert!(alive.upgrade().is_some_and(|a| a.load(Relaxed)));
+        let t = Instant::now();
         drop(r);
-        wait(120);
-        assert!(alive.upgrade().is_none());
+        assert!(alive.upgrade().is_none() && t.elapsed() < Duration::from_millis(60));
     }
 
     #[test]
