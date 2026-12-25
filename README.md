@@ -24,7 +24,7 @@ If you only want to play, read the next four sections and close the file.
 
 The build is not notarised by Apple. The script takes the quarantine label off; without it macOS will tell you the file is damaged, which is its word for *unknown*.
 
-**Version 0.1.0 was another plug-in under the same name**, a whole amplifier with ten machines. It has the same component code (`aufx FtAd JdSn`), so projects that used it will open this one, with its knobs where they are when it is new. Keep the old component if you need it.
+**Version 0.1.0 was another plug-in under the same name**, a whole amplifier with ten machines. It has the same component code (`aufx FtAd JdSn`), so projects that used it will open this one, with its knobs where they are when it is new. If its app is still in Applications, move it to the Trash: a DAW that finds both may open the old one. The installer tells you.
 
 ## First light
 
