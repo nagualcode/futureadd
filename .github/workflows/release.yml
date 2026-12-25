@@ -46,6 +46,13 @@ jobs:
           open /Applications/FutureAdd.app || true
           sleep 8
           pluginkit -m -v -p com.apple.AudioUnit-UI | grep -i futureadd
+          # The registrar takes its time.
+          for i in $(seq 1 30); do auval -a 2>/dev/null | grep FtAd && break; sleep 3; done
+      - name: What macOS says, if it did not turn up
+        run: |
+          auval -a 2>/dev/null | grep FtAd && exit 0
+          codesign -dvv --entitlements - /Applications/FutureAdd.app/Contents/PlugIns/FutureAddAUv3.appex || true
+          log show --last 5m --style compact --predicate 'eventMessage CONTAINS[c] "futureadd" OR process == "AudioComponentRegistrar"' | tail -60 || true
       - name: auval
         run: auval -strict -v aufx FtAd JdSn
       - name: Out of this process, as a DAW does
