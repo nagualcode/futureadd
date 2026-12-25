@@ -1,8 +1,12 @@
 // A host with no window. `host in` builds the audio unit in this process and
 // feeds it as an awkward host would; `host out` asks macOS for the installed
-// extension and runs it in a process of its own, as every DAW does.
+// extension and runs it in a process of its own, as every DAW does. `host look
+// FOLDER` opens the window of the Audio Unit v2, plays through it, and takes
+// pictures of what is on the screen.
+import AppKit
 import AudioToolbox
 import AVFoundation
+import CoreAudioKit
 import Foundation
 
 func fail(_ s: String) -> Never { print("FAIL: \(s)"); exit(1) }
@@ -150,11 +154,132 @@ func outside() {
     if !(p > 0.01 && p < 1) { fail("the preset does not sound") }
 }
 
+final class Player: @unchecked Sendable {
+    var at = 0
+    var loud = true
+}
+
+/// Seconds of processor this process has used so far.
+func spent() -> Double {
+    var r = rusage()
+    getrusage(RUSAGE_SELF, &r)
+    return Double(r.ru_utime.tv_sec + r.ru_stime.tv_sec) + Double(r.ru_utime.tv_usec + r.ru_stime.tv_usec) / 1e6
+}
+
+@MainActor
+func look(_ folder: String) {
+    let app = NSApplication.shared
+    app.setActivationPolicy(.regular)
+    app.finishLaunching()
+    let desc = AudioComponentDescription(componentType: code("aufx"), componentSubType: code("FtAd"), componentManufacturer: code("JdSn"), componentFlags: 0, componentFlagsMask: 0)
+    var node: AVAudioUnit?
+    AVAudioUnit.instantiate(with: desc, options: []) { u, e in
+        if let e { fail("instantiate: \(e)") }
+        node = u
+    }
+    let t0 = Date()
+    while node == nil {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        if Date().timeIntervalSince(t0) > 40 { fail("nobody answered") }
+    }
+    let unit = node!
+    guard unit.auAudioUnit.isLoadedInProcess else { fail("its window is in another process") }
+
+    // The window, the way hosts have asked for it since 2002.
+    var size: UInt32 = 0
+    var writable: DarwinBoolean = false
+    guard AudioUnitGetPropertyInfo(unit.audioUnit, kAudioUnitProperty_CocoaUI, kAudioUnitScope_Global, 0, &size, &writable) == noErr else { fail("no window") }
+    let memory = UnsafeMutableRawPointer.allocate(byteCount: Int(size), alignment: 16)
+    guard AudioUnitGetProperty(unit.audioUnit, kAudioUnitProperty_CocoaUI, kAudioUnitScope_Global, 0, memory, &size) == noErr else { fail("no window after all") }
+    let info = memory.assumingMemoryBound(to: AudioUnitCocoaViewInfo.self).pointee
+    let where_ = info.mCocoaAUViewBundleLocation.takeUnretainedValue() as URL
+    let name = info.mCocoaAUViewClass.takeUnretainedValue() as String
+    guard let bundle = Bundle(url: where_), bundle.load(), let maker = bundle.classNamed(name) as? NSObject.Type, let factory = maker.init() as? AUCocoaUIBase else { fail("no \(name) in \(where_)") }
+    guard let view = factory.uiView(forAudioUnit: unit.audioUnit, with: NSSize(width: 960, height: 604)) else { fail("no view") }
+    print("a view of", view.frame.size, "from", name)
+    let window = NSWindow(contentRect: NSRect(x: 20, y: 40, width: 960, height: 604), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+    window.contentView = view
+    window.setContentSize(NSSize(width: 960, height: 604))
+    window.makeKeyAndOrderFront(nil)
+    app.activate(ignoringOtherApps: true)
+
+    // Two plucks a second, through it, as fast as time goes.
+    let player = Player()
+    let fmt = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 2)!
+    let source = AVAudioSourceNode(format: fmt) { _, _, n, abl in
+        let list = UnsafeMutableAudioBufferListPointer(abl)
+        for k in 0..<Int(n) {
+            let i = player.at + k
+            let t = Double(i % 24_000) / rate
+            let saw = 2 * (Double(i) * 110 / rate).truncatingRemainder(dividingBy: 1) - 1
+            let x = player.loud ? Float(0.35 * saw * exp(-5 * t)) : 0
+            for b in list { b.mData!.assumingMemoryBound(to: Float.self)[k] = x }
+        }
+        player.at += Int(n)
+        return noErr
+    }
+    let engine = AVAudioEngine()
+    engine.attach(source)
+    engine.attach(unit)
+    engine.connect(source, to: unit, format: fmt)
+    engine.connect(unit, to: engine.mainMixerNode, format: fmt)
+    try! engine.enableManualRenderingMode(.offline, format: fmt, maximumFrameCount: 512)
+    try! engine.start()
+    let out = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: 512)!
+    let began = Date()
+    var played = 0.0
+    func go(_ seconds: Double) -> Double {
+        let (end, before) = (Date().addingTimeInterval(seconds), spent())
+        while Date() < end {
+            if let e = app.nextEvent(matching: .any, until: Date().addingTimeInterval(0.003), inMode: .default, dequeue: true) { app.sendEvent(e) }
+            while played < Date().timeIntervalSince(began) * rate {
+                _ = try? engine.renderOffline(512, to: out)
+                played += 512
+            }
+        }
+        return 100 * (spent() - before) / seconds
+    }
+    func shoot(_ file: String) -> NSBitmapImageRep? {
+        let path = "\(folder)/\(file).png"
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+        p.arguments = ["-x", "-o", "-l", "\(window.windowNumber)", path]
+        try? p.run()
+        p.waitUntilExit()
+        return (try? Data(contentsOf: URL(fileURLWithPath: path))).flatMap { NSBitmapImageRep(data: $0) }
+    }
+    try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+    let presets = unit.auAudioUnit.factoryPresets ?? []
+    var blank = 0
+    for (k, preset) in presets.enumerated() where k % 6 == 0 {
+        unit.auAudioUnit.currentPreset = preset
+        let busy = go(1.4)
+        let effect = preset.name.split(separator: "/").first.map(String.init) ?? "?"
+        guard let picture = shoot(String(format: "%02d-%@", k / 6 + 1, effect)) else { print("no picture of \(effect)"); blank += 1; continue }
+        // How many different colours are there on a coarse grid?
+        var seen = Set<Int>()
+        for y in stride(from: 40, to: picture.pixelsHigh, by: 23) {
+            for x in stride(from: 5, to: picture.pixelsWide, by: 23) {
+                guard let c = picture.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { continue }
+                seen.insert(Int(c.redComponent * 15) << 8 | Int(c.greenComponent * 15) << 4 | Int(c.blueComponent * 15))
+            }
+        }
+        print(String(format: "%@: %d x %d, %d colours, %.1f%% of a core with its window open", effect, picture.pixelsWide, picture.pixelsHigh, seen.count, busy))
+        if seen.count < 6 { blank += 1 }
+    }
+    player.loud = false
+    _ = go(2.5)
+    print(String(format: "in silence: %.1f%% of a core", go(3)))
+    if blank > 0 { fail("\(blank) windows are empty") }
+    window.close()
+}
+
 switch CommandLine.arguments.dropFirst().first {
 #if INSIDE
 case "in": inside()
 #endif
 case "out": outside()
-default: fail("in or out")
+case "look": look(CommandLine.arguments.dropFirst(2).first ?? "look")
+default: fail("in, out or look")
 }
 print("OK")

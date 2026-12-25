@@ -145,6 +145,15 @@ jobs:
         run: |
           swiftc -O -o host-out apple/Tests/main.swift
           ./host-out out
+      - name: Its window, on this screen
+        timeout-minutes: 4
+        run: perl -e 'alarm 200; exec @ARGV' ./host-out look look
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: look
+          path: look
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: FutureAdd-AUv2-macOS
