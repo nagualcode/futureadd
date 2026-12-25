@@ -6,7 +6,6 @@
 import AppKit
 import AudioToolbox
 import AVFoundation
-import CoreAudioKit
 import Foundation
 
 func fail(_ s: String) -> Never { print("FAIL: \(s)"); exit(1) }
@@ -159,6 +158,12 @@ final class Player: @unchecked Sendable {
     var loud = true
 }
 
+/// What an Audio Unit's window maker answers to, in our own words: the header
+/// that says it is not in every module map.
+@objc protocol WindowMaker {
+    @objc(uiViewForAudioUnit:withSize:) func view(for unit: AudioUnit, size: NSSize) -> NSView?
+}
+
 /// Seconds of processor this process has used so far.
 func spent() -> Double {
     var r = rusage()
@@ -194,8 +199,9 @@ func look(_ folder: String) {
     let info = memory.assumingMemoryBound(to: AudioUnitCocoaViewInfo.self).pointee
     let where_ = info.mCocoaAUViewBundleLocation.takeUnretainedValue() as URL
     let name = info.mCocoaAUViewClass.takeUnretainedValue() as String
-    guard let bundle = Bundle(url: where_), bundle.load(), let maker = bundle.classNamed(name) as? NSObject.Type, let factory = maker.init() as? AUCocoaUIBase else { fail("no \(name) in \(where_)") }
-    guard let view = factory.uiView(forAudioUnit: unit.audioUnit, with: NSSize(width: 960, height: 604)) else { fail("no view") }
+    guard let bundle = Bundle(url: where_), bundle.load(), let maker = bundle.classNamed(name) as? NSObject.Type else { fail("no \(name) in \(where_)") }
+    let factory = unsafeBitCast(maker.init(), to: WindowMaker.self)
+    guard let view = factory.view(for: unit.audioUnit, size: NSSize(width: 960, height: 604)) else { fail("no view") }
     print("a view of", view.frame.size, "from", name)
     let window = NSWindow(contentRect: NSRect(x: 20, y: 40, width: 960, height: 604), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
     window.contentView = view
@@ -279,7 +285,7 @@ switch CommandLine.arguments.dropFirst().first {
 case "in": inside()
 #endif
 case "out": outside()
-case "look": look(CommandLine.arguments.dropFirst(2).first ?? "look")
+case "look": MainActor.assumeIsolated { look(CommandLine.arguments.dropFirst(2).first ?? "look") }
 default: fail("in, out or look")
 }
 print("OK")
