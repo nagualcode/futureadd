@@ -8,7 +8,7 @@ swiftc -O -D INSIDE -target "$arch-apple-macos13.0" -import-objc-header apple/Sh
   -Xlinker -force_load -Xlinker "target/$triple/dist/libfutureadd.a" -lc++ -lobjc \
   -framework AppKit -framework AVFoundation -framework AudioToolbox -framework CoreAudioKit -framework Metal -framework QuartzCore \
   -framework CoreVideo -framework IOKit -framework Carbon -framework Security -framework OpenGL \
-  -o target/apple/host-in apple/Shared/FutureAddAudioUnit.swift apple/Tests/main.swift 2>&1 | grep -v warning || true
+  -o target/apple/host-in apple/Shared/FutureAddAudioUnit.swift apple/Tests/main.swift -suppress-warnings
 target/apple/host-in in
 swiftc -O -o target/apple/host-out apple/Tests/main.swift
 echo "Installed? target/apple/host-out out"

@@ -61,5 +61,9 @@ env -u SDKROOT -u TRUCE_AU_PLUGIN_ID cargo run --release --bin futureadd-render 
   mkdir -p "$B/Resources/Presets/$(dirname "$p")"
   cargo truce preset convert "$OUT/full/$p" "$B/Resources/Presets/${p%.preset}.trucepreset" >/dev/null </dev/null
 done
-rcodesign sign "$OUT/FutureAdd.component" 2>&1 | tail -2
+if command -v rcodesign >/dev/null; then
+  rcodesign sign "$OUT/FutureAdd.component" 2>&1 | tail -2
+else
+  echo "No rcodesign: unsigned, to be signed on a Mac"
+fi
 echo "Built $OUT/FutureAdd.component"

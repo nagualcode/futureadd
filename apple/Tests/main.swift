@@ -73,8 +73,13 @@ func inside() {
         let state = au.fullState
         guard let other = try? FutureAddAudioUnit(componentDescription: desc, options: []) else { fail("init") }
         other.fullState = state
-        for (a, b) in zip(au.parameterTree!.allParameters, other.parameterTree!.allParameters) where abs(a.value - b.value) > 1e-3 * max(1, abs(a.value)) {
-            fail("\(a.displayName) did not survive: \(a.value) became \(b.value)")
+        let before: [AUParameter] = au.parameterTree!.allParameters
+        let after: [AUParameter] = other.parameterTree!.allParameters
+        for k in 0..<before.count {
+            let x: Float = before[k].value
+            let y: Float = after[k].value
+            let slack: Float = 0.001 * max(1, abs(x))
+            if abs(x - y) > slack { fail("\(before[k].displayName) did not survive: \(x) became \(y)") }
         }
     }
     print("state survives")

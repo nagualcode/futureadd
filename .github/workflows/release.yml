@@ -79,14 +79,73 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
 
+  au2:
+    name: Audio Unit v2, from Linux
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld llvm pkg-config libx11-dev libx11-xcb-dev libxcb1-dev libxcb-icccm4-dev libxcb-dri2-0-dev libxcursor-dev libxkbcommon-dev libxkbcommon-x11-dev libgl1-mesa-dev
+          pip install --break-system-packages ziglang==0.16.0 || pip install --break-system-packages ziglang
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install cargo-truce --version 6.3.0 --locked
+      - run: ./apple/cross/build-au2.sh
+      - run: tar -C target/au2 -cf au2.tar FutureAdd.component
+      - uses: actions/upload-artifact@v4
+        with:
+          name: au2-unsigned
+          path: au2.tar
+          if-no-files-found: error
+
+  au2-mac:
+    name: Audio Unit v2, on a Mac
+    needs: au2
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: au2-unsigned
+      - name: Wrap
+        run: |
+          V="$(sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)"
+          D="FutureAdd-AUv2-macOS-v$V"
+          mkdir -p "dist/$D"
+          tar -C "dist/$D" -xf au2.tar
+          codesign --force --sign - "dist/$D/FutureAdd.component"
+          codesign --verify --strict --verbose=2 "dist/$D/FutureAdd.component"
+          cp LICENSE "dist/$D/"
+          cp apple/cross/install-au2.sh "dist/$D/install.sh"
+          ditto -c -k --sequesterRsrc --keepParent "dist/$D" "dist/$D.zip"
+          echo "D=$D" >> "$GITHUB_ENV"
+      - name: Install it as anybody would, auval included
+        run: |
+          bash "dist/$D/install.sh"
+          cat "dist/$D/auval.txt"
+          grep -q "AU VALIDATION SUCCEEDED" "dist/$D/auval.txt"
+      - name: As a host would
+        run: |
+          swiftc -O -o host-out apple/Tests/main.swift
+          ./host-out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FutureAdd-AUv2-macOS
+          path: dist/*.zip
+          if-no-files-found: error
+
   release:
-    needs: [test, mac]
+    needs: [test, mac, au2-mac]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: FutureAdd-macOS
+          pattern: FutureAdd-*
+          merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
           name: FutureAdd ${{ github.ref_name }}
