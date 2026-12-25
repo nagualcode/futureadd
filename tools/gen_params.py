@@ -1,86 +1,62 @@
 #!/usr/bin/env python3
 """The one list of controls. Writes src/params.rs.
 
-Each row: key, name, short name, group, kind, default. The order is the order
-of the signal, and of the host's parameter list; ids follow the field names,
-so rows may be added but not renamed once projects exist.
+Each row: key, name, short name, group, kind, default. The order is that of the
+host's parameter list; ids follow the field names, so rows may be added but not
+renamed once projects exist.
+
+The defaults are where the original puts its knobs when an effect is chosen.
 """
 from pathlib import Path
 
 ENUMS = {
-    "WahP": ["Cry", "Vowel", "Deep"],
-    "StompP": ["Boost", "Screamer", "Crunch", "Rodent", "Fuzz", "Big Fuzz", "Octave Up", "Crusher"],
-    "AmpP": ["Velvet", "Porcelain", "Chrome", "Bell", "Marigold", "Brass", "Ember", "Honey", "Magma", "Obsidian", "Paper", "Glass"],
-    "CabP": ["1x8 Small", "1x12 Open", "1x12 Bell", "2x12 Open", "2x12 Bell", "2x12 Jazz", "4x10 Tweed", "4x12 Green", "4x12 Vintage", "4x12 Deep", "Radio", "Direct"],
-    "MotionP": ["Chorus", "Ensemble", "Flanger", "Phaser", "Tremolo", "Vibrato", "Rotary", "Auto-Pan", "Detune", "Octaver"],
-    "DelayP": ["Digital", "Analog", "Tape", "Ping-Pong", "Lo-Fi"],
-    "SyncP": ["Free", "1/2", "1/4 Dotted", "1/4", "1/8 Dotted", "1/8", "1/8 Triplet", "1/16"],
-    "ReverbP": ["Room", "Hall", "Plate", "Spring", "Bloom"],
-    "TideP": ["Off", "Wah Pedal", "Amp Gain", "Mid EQ", "Motion", "Delay", "Reverb", "Volume"],
-    "WaveP": ["Sine", "Triangle", "Square", "Random"],
+    "EffectP": ["Bend", "Shift", "Detune", "Harmony", "Yawn", "Spiral", "Talk", "Lamp", "Steps", "Chance"],
+    "BendP": ["Octave up", "2 octaves up", "2nd down", "2nd down, back", "4th down", "Octave down", "2 octaves down", "Dive",
+              "Minor 3rd > 3rd", "2nd > 3rd", "3rd > 4th", "4th > 5th", "5th > octave", "Unison > octave up", "Unison > octave down", "Octave down > up"],
+    "IntervalP": ["Octave down", "7th down", "6th down", "5th down", "4th down", "3rd down", "2nd down",
+                  "2nd up", "3rd up", "4th up", "5th up", "6th up", "7th up", "Octave up"],
+    "KeyP": ["E", "F", "Gb", "G", "Ab", "A", "Bb", "B", "C", "Db", "D", "Eb"],
+    "ScaleP": ["Major", "Minor", "Dorian", "Mixolydian", "Lydian", "Harmonic minor"],
+    "WordP": ["Aye", "Yeah"],
+    "LampP": ["Chorus", "Vibrato"],
 }
 U = "linear(0, 1)"
+PC = ("f", U, "%")
 P = [
-    ("input", "Input", "In", "Main", ("f", "linear(-24, 24)", "dB"), 0),
-    ("gate_on", "Gate On", "Gate", "Gate", "b", 0),
-    ("gate_threshold", "Gate Threshold", "Gt Thr", "Gate", ("f", "linear(-80, -20)", "dB"), -60),
-    ("gate_release", "Gate Release", "Gt Rel", "Gate", ("f", "log(10, 1000)", "ms"), 120),
-    ("wah_on", "Wah On", "Wah", "Wah", "b", 0),
-    ("wah_type", "Wah Type", "Wah Ty", "Wah", "WahP", 0),
-    ("wah_pedal", "Wah Pedal", "Wah Pd", "Wah", ("f", U, "%"), 0.35),
-    ("wah_touch", "Wah Touch", "Wah Tc", "Wah", ("f", U, "%"), 0.5),
-    ("comp_on", "Squeeze On", "Sqz", "Squeeze", "b", 0),
-    ("comp_sustain", "Squeeze Sustain", "Sqz Sus", "Squeeze", ("f", U, "%"), 0.4),
-    ("comp_attack", "Squeeze Attack", "Sqz Atk", "Squeeze", ("f", "log(1, 80)", "ms"), 8),
-    ("comp_tone", "Squeeze Tone", "Sqz Ton", "Squeeze", ("f", U, "%"), 0.5),
-    ("comp_level", "Squeeze Level", "Sqz Lvl", "Squeeze", ("f", "linear(-12, 12)", "dB"), 0),
-    ("stomp_on", "Stomp On", "Stomp", "Stomp", "b", 0),
-    ("stomp_type", "Stomp Type", "Stm Ty", "Stomp", "StompP", 1),
-    ("stomp_gain", "Stomp Gain", "Stm Gn", "Stomp", ("f", U, "%"), 0.4),
-    ("stomp_tone", "Stomp Tone", "Stm Ton", "Stomp", ("f", U, "%"), 0.5),
-    ("stomp_level", "Stomp Level", "Stm Lvl", "Stomp", ("f", "linear(-24, 12)", "dB"), 0),
-    ("amp_on", "Amp On", "Amp", "Amp", "b", 1),
-    ("amp_type", "Amp Type", "Amp Ty", "Amp", "AmpP", 1),
-    ("amp_gain", "Amp Gain", "Amp Gn", "Amp", ("f", U, "%"), 0.35),
-    ("amp_bass", "Amp Bass", "Amp Bs", "Amp", ("f", U, "%"), 0.5),
-    ("amp_mid", "Amp Mid", "Amp Md", "Amp", ("f", U, "%"), 0.5),
-    ("amp_treble", "Amp Treble", "Amp Tr", "Amp", ("f", U, "%"), 0.5),
-    ("amp_presence", "Amp Presence", "Amp Pr", "Amp", ("f", U, "%"), 0.4),
-    ("amp_level", "Amp Level", "Amp Lvl", "Amp", ("f", "linear(-24, 12)", "dB"), 0),
-    ("cab_type", "Cabinet", "Cab", "Cabinet", "CabP", 3),
-    ("cab_mic", "Cabinet Mic", "Mic", "Cabinet", ("f", U, "%"), 0.35),
-    ("eq_on", "EQ On", "EQ", "EQ", "b", 0),
-    ("eq_bass", "EQ Bass", "EQ Bs", "EQ", ("f", "linear(-12, 12)", "dB"), 0),
-    ("eq_mid", "EQ Mid", "EQ Md", "EQ", ("f", "linear(-12, 12)", "dB"), 0),
-    ("eq_mid_freq", "EQ Mid Freq", "EQ Frq", "EQ", ("f", "log(200, 5000)", "Hz"), 800),
-    ("eq_treble", "EQ Treble", "EQ Tr", "EQ", ("f", "linear(-12, 12)", "dB"), 0),
-    ("motion_on", "Motion On", "Motion", "Motion", "b", 0),
-    ("motion_type", "Motion Type", "Mot Ty", "Motion", "MotionP", 0),
-    ("motion_pre", "Motion Before Amp", "Mot Pre", "Motion", "b", 0),
-    ("motion_rate", "Motion Rate", "Mot Rt", "Motion", ("f", "log(0.05, 12)", "Hz"), 0.7),
-    ("motion_depth", "Motion Depth", "Mot Dp", "Motion", ("f", U, "%"), 0.5),
-    ("motion_colour", "Motion Colour", "Mot Col", "Motion", ("f", U, "%"), 0.3),
-    ("motion_mix", "Motion Mix", "Mot Mix", "Motion", ("f", U, "%"), 0.5),
-    ("delay_on", "Delay On", "Delay", "Delay", "b", 0),
-    ("delay_type", "Delay Type", "Dly Ty", "Delay", "DelayP", 0),
-    ("delay_sync", "Delay Sync", "Dly Syn", "Delay", "SyncP", 0),
-    ("delay_time", "Delay Time", "Dly Tm", "Delay", ("f", "log(20, 2000)", "ms"), 380),
-    ("delay_feedback", "Delay Feedback", "Dly Fb", "Delay", ("f", U, "%"), 0.35),
-    ("delay_tone", "Delay Tone", "Dly Ton", "Delay", ("f", U, "%"), 0.6),
-    ("delay_duck", "Delay Duck", "Dly Dk", "Delay", ("f", U, "%"), 0),
-    ("delay_mix", "Delay Mix", "Dly Mix", "Delay", ("f", U, "%"), 0.3),
-    ("reverb_on", "Reverb On", "Reverb", "Reverb", "b", 1),
-    ("reverb_type", "Reverb Type", "Rev Ty", "Reverb", "ReverbP", 2),
-    ("reverb_decay", "Reverb Decay", "Rev Dc", "Reverb", ("f", "log(0.2, 20)", "s"), 1.8),
-    ("reverb_predelay", "Reverb Pre-Delay", "Rev Pre", "Reverb", ("f", "linear(0, 200)", "ms"), 12),
-    ("reverb_damp", "Reverb Damp", "Rev Dmp", "Reverb", ("f", U, "%"), 0.45),
-    ("reverb_mix", "Reverb Mix", "Rev Mix", "Reverb", ("f", U, "%"), 0.2),
-    ("tide_target", "Tide Target", "Td To", "Tide", "TideP", 0),
-    ("tide_wave", "Tide Wave", "Td Wav", "Tide", "WaveP", 0),
-    ("tide_rate", "Tide Rate", "Td Rt", "Tide", ("f", "log(0.02, 12)", "Hz"), 0.25),
-    ("tide_depth", "Tide Depth", "Td Dp", "Tide", ("f", U, "%"), 0.5),
-    ("width", "Width", "Width", "Main", ("f", "linear(0, 2)", "x"), 1),
-    ("output", "Output", "Out", "Main", ("f", "linear(-24, 24)", "dB"), 0),
+    ("effect", "Effect", "Effect", "Main", "EffectP", 0),
+    ("on", "On", "On", "Main", "b", 1),
+    ("bend_pedal", "Bend Treadle", "Treadle", "Bend", PC, 1),
+    ("bend_way", "Bend Interval", "Bend", "Bend", "BendP", 0),
+    ("bend_mix", "Bend Mix", "Bnd Mix", "Bend", PC, 1),
+    ("shift_by", "Shift Interval", "Shift", "Shift", ("i", "discrete(-24, 24)", "st"), 7),
+    ("shift_mix", "Shift Mix", "Shf Mix", "Shift", PC, 0.4),
+    ("detune_by", "Detune", "Detune", "Detune", ("f", "linear(-24, 24)", "ct"), -12),
+    ("detune_level", "Detune Level", "Det Lvl", "Detune", PC, 1),
+    ("harmony_by", "Harmony Interval", "Harmony", "Harmony", "IntervalP", 8),
+    ("harmony_key", "Harmony Key", "Key", "Harmony", "KeyP", 5),
+    ("harmony_scale", "Harmony Scale", "Scale", "Harmony", "ScaleP", 0),
+    ("harmony_mix", "Harmony Mix", "Har Mix", "Harmony", PC, 0.4),
+    ("yawn_pedal", "Yawn Treadle", "Yawn", "Yawn", PC, 0.9),
+    ("yawn_ring", "Yawn Ring", "Ywn Rng", "Yawn", PC, 0.9),
+    ("yawn_size", "Yawn Size", "Ywn Siz", "Yawn", ("i", "discrete(0, 49)", "size"), 30),
+    ("spiral_rate", "Spiral Rate", "Spi Rat", "Spiral", ("f", "linear(0, 4)", "Hz"), 1.6),
+    ("spiral_ring", "Spiral Ring", "Spi Rng", "Spiral", PC, 0.8),
+    ("spiral_size", "Spiral Size", "Spi Siz", "Spiral", ("i", "discrete(0, 49)", "size"), 17),
+    ("talk_word", "Talk Word", "Word", "Talk", "WordP", 0),
+    ("talk_size", "Talk Size", "Tlk Siz", "Talk", ("i", "discrete(0, 49)", "size"), 10),
+    ("talk_sense", "Talk Sense", "Sense", "Talk", PC, 0.65),
+    ("talk_rise", "Talk Rise", "Rise", "Talk", ("f", "linear(0.1, 2)", "s"), 0.68),
+    ("talk_fall", "Talk Fall", "Fall", "Talk", ("f", "linear(0.1, 5)", "s"), 5),
+    ("lamp_rate", "Lamp Rate", "Lmp Rat", "Lamp", ("f", "linear(0.5, 6.5)", "Hz"), 3.5),
+    ("lamp_depth", "Lamp Depth", "Lmp Dep", "Lamp", PC, 0.5),
+    ("lamp_way", "Lamp Voice", "Lamp", "Lamp", "LampP", 0),
+    ("lamp_level", "Lamp Level", "Lmp Lvl", "Lamp", PC, 0.8),
+    ("steps_rate", "Steps Rate", "Stp Rat", "Steps", ("f", "linear(1, 10)", "Hz"), 7.5),
+    ("steps_reach", "Steps Reach", "Stp Rch", "Steps", ("f", U, "steps"), 0.15),
+    ("chance_rate", "Chance Rate", "Chn Rat", "Chance", ("f", "linear(1, 10)", "Hz"), 7.5),
+    ("chance_reach", "Chance Reach", "Chn Rch", "Chance", ("f", U, "chance"), 0.15),
+    ("blend", "Blend", "Blend", "Main", PC, 1),
+    ("output", "Output", "Out", "Main", ("f", "linear(-24, 12)", "dB"), 0),
 ]
 
 
@@ -89,15 +65,15 @@ def camel(k):
 
 
 def fmt(kind):
-    r, unit = kind[1], kind[2]
+    _, r, unit = kind
     if unit in ("dB", "%"):
-        return f'range = "{r}", unit = "{unit}"', None
-    return f'range = "{r}", format = "fmt_{ {"ms": "ms", "Hz": "hz", "s": "s", "x": "x"}[unit] }"', None
+        return f'range = "{r}", unit = "{unit}"'
+    return f'range = "{r}", format = "fmt_{unit.lower()}"'
 
 
 def main():
     o = ["//! The controls (automatable parameters). Generated by tools/gen_params.py.", "",
-         "use crate::scope::Scope;", "use std::sync::Arc;", "use truce::prelude::*;", "use truce_core::custom_state::AtomicCell;", ""]
+         "use crate::dsp::comb::meeting_hz;", "use crate::dsp::engine::{Controls, Kind};", "use crate::dsp::steps::{highest, middle_hz, reach};", "use crate::live::Live;", "use std::sync::Arc;", "use truce::prelude::*;", "use truce_core::custom_state::AtomicCell;", ""]
     for name, items in ENUMS.items():
         o += ["#[derive(ParamEnum)]", f"pub enum {name} {{"]
         for i, it in enumerate(items):
@@ -111,27 +87,48 @@ def main():
         elif isinstance(kind, str):
             o += [f"    #[param({a})]", f"    pub {k}: EnumParam<{kind}>,"]
         else:
-            o += [f"    #[param({a}, {fmt(kind)[0]})]", f"    pub {k}: FloatParam,"]
-    o += ["", "    /// The light the picture hangs in: paper, lamp, night. Saved with the project.",
+            o += [f"    #[param({a}, {fmt(kind)})]", f"    pub {k}: {'IntParam' if kind[0] == 'i' else 'FloatParam'},"]
+    o += ["", "    /// The light it hangs in: paper, lamp, night. Saved with the project.",
           "    #[persist]", "    pub page: AtomicCell<u32>,",
-          "    /// Audio thread to editor, lock-free.", "    #[skip]", "    pub scope: Arc<Scope>,", "}", ""]
-    o += ["/// Plain values, as the engine reads them once a block.", "#[derive(Clone, Copy, Debug, PartialEq)]", "pub struct Controls {"]
-    for k, *_, kind, _d in P:
-        o.append(f"    pub {k}: {'bool' if kind == 'b' else 'usize' if isinstance(kind, str) else 'f64'},")
-    o += ["}", "", "impl FutureParams {", "    pub fn controls(&self) -> Controls {", "        Controls {"]
-    for k, *_, kind, _d in P:
-        v = "value()" if kind == "b" else "value().to_index()" if isinstance(kind, str) else "value()"
-        o.append(f"            {k}: {'f64::from(' if not isinstance(kind, str) else ''}self.{k}.{v}{')' if not isinstance(kind, str) else ''},")
+          "    /// Audio thread to editor, lock-free.", "    #[skip]", "    pub live: Arc<Live>,", "}", "",
+          "impl FutureParams {",
+          "    /// Plain values, as the engine reads them once a block.",
+          "    pub fn controls(&self) -> Controls {", "        Controls {",
+          "            kind: Kind::of(self.effect.value().to_index()),"]
+    special = {"talk_word": ("talk_yeah", "self.talk_word.value().to_index() == 1"),
+               "talk_rise": ("talk_rise", "(self.talk_rise.value() - 0.1) / 1.9"),
+               "talk_fall": ("talk_fall", "(self.talk_fall.value() - 0.1) / 4.9"),
+               "lamp_way": ("lamp_vibrato", "self.lamp_way.value().to_index() == 1")}
+    for k, *_, kind, _d in P[1:]:
+        if k in special:
+            o.append(f"            {special[k][0]}: {special[k][1]},")
+        elif kind == "b":
+            o.append(f"            {k}: self.{k}.value(),")
+        elif isinstance(kind, str):
+            o.append(f"            {k}: self.{k}.value().to_index(),")
+        elif kind[2] == "size":
+            o.append(f"            {k}: self.{k}.value().clamp(0, 49) as usize,")
+        elif kind[0] == "i":
+            o.append(f"            {k}: self.{k}.value() as f32,")
+        else:
+            o.append(f"            {k}: self.{k}.value(),")
     o += ["        }", "    }", "",
-          "    fn fmt_ms(&self, v: f64) -> String {", '        if v < 100.0 { format!("{v:.1} ms") } else { format!("{v:.0} ms") }', "    }",
-          "    fn fmt_hz(&self, v: f64) -> String {", '        if v < 100.0 { format!("{v:.2} Hz") } else { format!("{v:.0} Hz") }', "    }",
-          "    fn fmt_s(&self, v: f64) -> String {", '        format!("{v:.1} s")', "    }",
-          "    fn fmt_x(&self, v: f64) -> String {", '        format!("{:.0}%", v * 100.0)', "    }", "}", ""]
+          "    fn fmt_hz(&self, v: f64) -> String {", '        format!("{v:.2} Hz")', "    }",
+          "    fn fmt_s(&self, v: f64) -> String {", '        format!("{v:.2} s")', "    }",
+          "    fn fmt_st(&self, v: f64) -> String {", '        format!("{v:+.0} st").replace("+0 ", "0 ")', "    }",
+          "    fn fmt_ct(&self, v: f64) -> String {", '        format!("{v:+.1} ct").replace("+0.0 ", "0 ")', "    }",
+          "    /// The pitch at which the two resonances of the mouth meet.",
+          "    fn fmt_size(&self, v: f64) -> String {", "        pitch(meeting_hz(v.round() as usize))", "    }",
+          "    /// The middle of the filter where the dice throw it furthest.",
+          "    fn fmt_steps(&self, v: f64) -> String {", "        pitch(middle_hz(false, highest(false) * reach(v as f32)).into())", "    }",
+          "    fn fmt_chance(&self, v: f64) -> String {", "        pitch(middle_hz(true, highest(true) * reach(v as f32)).into())", "    }", "}", "",
+          "fn pitch(hz: f64) -> String {", '    if hz < 1000.0 { format!("{hz:.0} Hz") } else { format!("{:.2} kHz", hz / 1000.0) }', "}", ""]
     o += ["use FutureParamsParamId as Id;", "", "/// Field name (as presets spell it) and parameter, in order.", f"pub const KEYS: [(&str, Id); {len(P)}] = ["]
     o += [f'    ("{k}", Id::{camel(k)}),' for k, *_ in P]
     o += ["];", "", "pub fn key_id(key: &str) -> Option<Id> {", "    KEYS.iter().find(|(k, _)| *k == key).map(|(_, id)| *id)", "}", ""]
     for name, items in ENUMS.items():
-        o.append(f"pub const {name[:-1].upper()}S: [&str; {len(items)}] = {str(items).replace(chr(39), chr(34))};")
+        plural = {"KeyP": "NOTES"}.get(name, name[:-1].upper() + "S")
+        o.append(f"pub const {plural}: [&str; {len(items)}] = {str(items).replace(chr(39), chr(34))};")
     (Path(__file__).parent.parent / "src/params.rs").write_text("\n".join(o) + "\n")
     print(len(P), "parameters")
 

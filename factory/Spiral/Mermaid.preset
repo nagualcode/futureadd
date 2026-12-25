@@ -1,0 +1,12 @@
+uuid = "7b4265e3-0084-5d4f-9ca7-4f2d3ca357a4"
+name = "Mermaid"
+category = "Spiral"
+author = "Jardim Sonoro"
+comment = "Slowly, from below."
+
+[params]
+effect = 5
+spiral_rate = 0.2
+spiral_ring = 0.6
+spiral_size = 38
+output = 0.5

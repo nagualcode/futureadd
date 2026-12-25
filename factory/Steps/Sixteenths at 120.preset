@@ -1,0 +1,11 @@
+uuid = "17567dfe-6e97-5fc1-a54d-8d2722814ddc"
+name = "Sixteenths at 120"
+category = "Steps"
+author = "Jardim Sonoro"
+comment = "Eight a second. Keep to it, it will not keep to you."
+
+[params]
+effect = 8
+steps_rate = 8
+steps_reach = 0.7
+output = -6.2

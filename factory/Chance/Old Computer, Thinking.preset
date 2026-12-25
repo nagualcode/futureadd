@@ -1,0 +1,11 @@
+uuid = "fa380790-242a-546a-b36f-75375abe01bc"
+name = "Old Computer, Thinking"
+category = "Chance"
+author = "Jardim Sonoro"
+comment = "Nine a second, all over the place."
+
+[params]
+effect = 9
+chance_rate = 9
+chance_reach = 1
+output = 6.3

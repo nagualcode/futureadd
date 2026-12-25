@@ -1,0 +1,12 @@
+uuid = "31b56593-68fd-53fb-878d-86023a8cff05"
+name = "Ceiling Fan"
+category = "Spiral"
+author = "Jardim Sonoro"
+comment = "Summer, afternoon, a hotel."
+
+[params]
+effect = 5
+spiral_rate = 3.2
+spiral_ring = 0.4
+spiral_size = 30
+output = -0.2

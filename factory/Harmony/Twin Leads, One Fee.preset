@@ -1,0 +1,13 @@
+uuid = "e3717e64-d451-5bf2-9f50-c47fc4d8f91a"
+name = "Twin Leads, One Fee"
+category = "Harmony"
+author = "Jardim Sonoro"
+comment = "A third above in E minor, both at full."
+
+[params]
+effect = 3
+harmony_by = 8
+harmony_key = 0
+harmony_scale = 1
+harmony_mix = 0.5
+output = -3.1

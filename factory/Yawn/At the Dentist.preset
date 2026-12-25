@@ -1,0 +1,12 @@
+uuid = "4531c3ff-4af0-529f-84e7-940661046a05"
+name = "At the Dentist"
+category = "Yawn"
+author = "Jardim Sonoro"
+comment = "As wide as it goes."
+
+[params]
+effect = 4
+yawn_pedal = 1
+yawn_ring = 1
+yawn_size = 20
+output = -2.2

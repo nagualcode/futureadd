@@ -1,0 +1,12 @@
+uuid = "8dc90398-a56e-5549-950e-b2c42469151c"
+name = "Small Cat"
+category = "Yawn"
+author = "Jardim Sonoro"
+comment = "The same, for a small mouth."
+
+[params]
+effect = 4
+yawn_pedal = 0.2
+yawn_ring = 0.8
+yawn_size = 6
+output = -2.4

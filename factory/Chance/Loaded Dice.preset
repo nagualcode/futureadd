@@ -1,0 +1,9 @@
+uuid = "bb9755fc-82d8-55c3-9fa5-05587f107a95"
+name = "Loaded Dice"
+category = "Chance"
+author = "Jardim Sonoro"
+comment = "As it opens: quick, and mostly low."
+
+[params]
+effect = 9
+output = 7.1

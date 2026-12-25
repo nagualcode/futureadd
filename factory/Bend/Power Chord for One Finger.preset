@@ -1,0 +1,11 @@
+uuid = "8a9cb2b3-7428-5105-adea-b96f2ceeb816"
+name = "Power Chord for One Finger"
+category = "Bend"
+author = "Jardim Sonoro"
+comment = "A fifth above, and you. Heel down it is a fourth."
+
+[params]
+bend_way = 11
+bend_pedal = 1
+bend_mix = 0.5
+output = -3.4

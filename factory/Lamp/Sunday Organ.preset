@@ -1,0 +1,13 @@
+uuid = "78998ff8-a1eb-53a3-96aa-2d6670cb508f"
+name = "Sunday Organ"
+category = "Lamp"
+author = "Jardim Sonoro"
+comment = "For chords that are held."
+
+[params]
+effect = 7
+lamp_rate = 5.6
+lamp_depth = 0.7
+lamp_way = 0
+lamp_level = 0.9
+output = -1.0

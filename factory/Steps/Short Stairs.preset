@@ -1,0 +1,9 @@
+uuid = "0fe9d781-bebc-5282-96cc-ed5e87732231"
+name = "Short Stairs"
+category = "Steps"
+author = "Jardim Sonoro"
+comment = "As it opens: quick, and low on the wall."
+
+[params]
+effect = 8
+output = -8.1

@@ -1,0 +1,11 @@
+uuid = "46764367-79af-5b1e-b175-ea37cdf0eac5"
+name = "Typing Pool"
+category = "Steps"
+author = "Jardim Sonoro"
+comment = "Ten a second, all over the wall."
+
+[params]
+effect = 8
+steps_rate = 10
+steps_reach = 1
+output = -7.0

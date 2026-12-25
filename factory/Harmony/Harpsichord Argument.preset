@@ -1,0 +1,13 @@
+uuid = "22983e06-af7f-518d-a670-8af07045b986"
+name = "Harpsichord Argument"
+category = "Harmony"
+author = "Jardim Sonoro"
+comment = "A third below in A harmonic minor. Neither gives way."
+
+[params]
+effect = 3
+harmony_by = 5
+harmony_key = 5
+harmony_scale = 5
+harmony_mix = 0.5
+output = -2.9

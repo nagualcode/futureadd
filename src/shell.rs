@@ -1,8 +1,8 @@
 //! What the Swift shell asks of the core, beyond what every Audio Unit does.
 
+use crate::live::Live;
 use crate::params::KEYS;
 use crate::presets::library;
-use crate::scope::Scope;
 use std::ffi::{CString, c_char};
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
@@ -15,13 +15,13 @@ pub static GRIP: AtomicBool = AtomicBool::new(false);
 /// Room for the title bar, points.
 pub static TOP: AtomicU32 = AtomicU32::new(0);
 
-pub fn apply_mute(seen: &mut u32, scope: &Scope) {
+pub fn apply_mute(seen: &mut u32, live: &Live) {
     let m = MUTE.load(Relaxed);
     if m != *seen {
         *seen = m;
-        scope.muted.store(m & 1 == 1, Relaxed);
+        live.muted.store(m & 1 == 1, Relaxed);
     }
-    MUTED.store(scope.muted.load(Relaxed), Relaxed);
+    MUTED.store(live.muted.load(Relaxed), Relaxed);
 }
 
 #[unsafe(no_mangle)]

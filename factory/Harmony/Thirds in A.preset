@@ -1,0 +1,9 @@
+uuid = "f6021f58-b6d7-5f77-af72-d21fece874a4"
+name = "Thirds in A"
+category = "Harmony"
+author = "Jardim Sonoro"
+comment = "As it opens: a third above, in A major."
+
+[params]
+effect = 3
+output = -2.2

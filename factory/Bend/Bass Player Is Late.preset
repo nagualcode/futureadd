@@ -1,0 +1,11 @@
+uuid = "69235437-65c3-55ba-aad3-fe4acf1218c2"
+name = "Bass Player Is Late"
+category = "Bend"
+author = "Jardim Sonoro"
+comment = "The octave below, and you. Start without him."
+
+[params]
+bend_way = 5
+bend_pedal = 1
+bend_mix = 0.5
+output = -2.5

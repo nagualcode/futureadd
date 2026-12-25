@@ -1,0 +1,11 @@
+uuid = "9f0122e9-a04c-5fec-a70d-756ad2bce508"
+name = "Off the Balcony"
+category = "Bend"
+author = "Jardim Sonoro"
+comment = "Caught a third of the way down. Push for the rest."
+
+[params]
+bend_way = 7
+bend_pedal = 0.33
+bend_mix = 1
+output = 0.3

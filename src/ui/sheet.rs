@@ -1,40 +1,33 @@
-//! The presets, on one sheet laid over the wall; on a small window, a family
-//! at a time.
+//! The presets, on one sheet laid over the picture; on a small window, a
+//! family at a time.
 
-use super::{Ctx, Page, Wall, mix, over, text};
+use super::{Ctx, EFFECTS, Page, Wall, art, mix, over, text};
+use crate::dsp::engine::Kind;
 use crate::presets::library;
 use crate::ui::plan::{Form, Plan};
 use egui::{Align2, Color32, CornerRadius, Rect, Sense, pos2, vec2};
 
-/// Families, in order, with the presets of each.
-pub fn families() -> Vec<(&'static str, Vec<usize>)> {
-    let mut v: Vec<(&str, Vec<usize>)> = Vec::new();
-    for (i, p) in library().iter().enumerate() {
-        match v.iter_mut().find(|(c, _)| *c == p.category) {
-            Some((_, l)) => l.push(i),
-            None => v.push((&p.category, vec![i])),
-        }
-    }
-    v
+/// The presets of each effect.
+fn families() -> [Vec<usize>; 10] {
+    std::array::from_fn(|k| library().iter().enumerate().filter(|(_, p)| p.category == EFFECTS[k].name).map(|(i, _)| i).collect())
 }
 
 pub fn sheet(ui: &mut egui::Ui, ctx: &Ctx, me: &mut Wall, plan: &Plan, pg: &Page) {
-    let u = plan.u;
-    let v = u.max(0.72);
+    let v = plan.v;
     let under = Rect::from_min_max(pos2(plan.all.left(), plan.preset.bottom()), plan.all.max);
     // The veil first, so that whatever lies on it takes the touch.
     let veil = ui.interact(under, ui.id().with("veil"), Sense::click_and_drag());
     if veil.clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
         me.open = false;
     }
-    ui.painter().rect_filled(under, CornerRadius::ZERO, Color32::from_black_alpha(120));
-    let r = under.shrink2(vec2(18.0 * v, 8.0 * v));
+    ui.painter().rect_filled(under, CornerRadius::ZERO, Color32::from_black_alpha(130));
+    let r = under.shrink2(vec2(20.0 * v, 10.0 * v));
     let _swallow = ui.interact(r, ui.id().with("sheet"), Sense::click_and_drag());
     ui.painter().rect_filled(r, CornerRadius::ZERO, pg.panel);
-    let r = r.shrink(14.0 * v);
+    let r = r.shrink(8.0 * v);
     let all = families();
     let cur = me.current(ctx);
-    let hues = [pg.dial(4), pg.dial(2), pg.dial(1), pg.dial(6)];
+    let most = all.iter().map(Vec::len).max().unwrap_or(1).max(1) as f32;
 
     let mut item = |ui: &mut egui::Ui, c: Rect, i: usize, hue: Color32| {
         let resp = ui.interact(c, ui.id().with(("item", i)), Sense::click());
@@ -43,57 +36,73 @@ pub fn sheet(ui: &mut egui::Ui, ctx: &Ctx, me: &mut Wall, plan: &Plan, pg: &Page
             me.open = false;
         }
         let on = cur == Some(i);
-        let back = if on { hue } else if resp.hovered() { mix(pg.panel, hue, 0.4) } else { pg.panel };
+        let back = if on {
+            hue
+        } else if resp.hovered() {
+            mix(pg.tile, hue, 0.35)
+        } else {
+            pg.tile
+        };
         ui.painter().rect_filled(c, CornerRadius::ZERO, back);
-        text(ui.painter(), pos2(c.left() + 6.0 * v, c.center().y), Align2::LEFT_CENTER, &library()[i].name, plan.font(15.0), if on { over(hue) } else { pg.text }, c.width() - 8.0 * v);
+        text(ui.painter(), pos2(c.left() + 8.0 * v, c.center().y), Align2::LEFT_CENTER, &library()[i].name, plan.font_v(if c.height() > 34.0 * v { 17.0 } else { 14.5 }), if on { over(hue) } else { pg.text }, c.width() - 10.0 * v);
+        resp.on_hover_text_at_pointer(&library()[i].comment);
     };
 
-    // How many families abreast, and in how many columns each.
-    let (cols, inner) = match plan.form {
-        Form::Strip => (9, 1),
-        Form::Tall => (2, 2),
-        Form::Wide => (3, 2),
-    };
-    let rows = all.len().div_ceil(cols);
-    let (cw, ch) = (r.width() / cols as f32, r.height() / rows as f32);
-    let head = 30.0 * v;
-    let line = (ch - head - 10.0 * v) / (8 / inner) as f32;
-    if cw / inner as f32 >= 118.0 && line >= 17.0 {
-        for (k, (name, list)) in all.iter().enumerate() {
-            let c = Rect::from_min_size(pos2(r.left() + cw * (k % cols) as f32, r.top() + ch * (k / cols) as f32), vec2(cw, ch));
-            let hue = hues[k % 4];
-            let t = text(ui.painter(), pos2(c.left() + 6.0 * v, c.top() + 0.45 * head), Align2::LEFT_CENTER, name, plan.bold(16.0), pg.text, cw - 14.0 * v);
-            ui.painter().rect_filled(Rect::from_min_size(pos2(c.left() + 6.0 * v, t.bottom() + 1.0), vec2(26.0 * v, 3.5 * v)), CornerRadius::ZERO, hue);
-            let (w, per) = ((cw - 12.0 * v) / inner as f32, 8 / inner);
+    let (cols, gap) = (if plan.form == Form::Tall { 2 } else { 5 }, 5.0 * v);
+    let rows = 10usize.div_ceil(cols);
+    let (cw, ch) = ((r.width() + gap) / cols as f32, (r.height() + gap) / rows as f32);
+    let head = (0.20 * (ch - gap)).clamp(30.0 * v, 46.0 * v);
+    let line = (ch - gap - head) / most;
+    if cw >= 140.0 && line >= 17.0 {
+        for (k, list) in all.iter().enumerate() {
+            let c = Rect::from_min_size(pos2(r.left() + cw * (k % cols) as f32, r.top() + ch * (k / cols) as f32), vec2(cw - gap, ch - gap));
+            let hue = pg.hue(k);
+            ui.painter().rect_filled(c, CornerRadius::ZERO, pg.tile);
+            let top = Rect::from_min_size(c.min, vec2(c.width(), head));
+            ui.painter().rect_filled(top, CornerRadius::ZERO, hue);
+            let s = 0.78 * head;
+            let sign = Rect::from_center_size(pos2(top.left() + 8.0 * v + 0.5 * s, top.center().y), vec2(s, s));
+            art::sign(ui.painter(), sign, Kind::of(k), over(hue), over(hue));
+            text(ui.painter(), pos2(sign.right() + 8.0 * v, top.center().y), Align2::LEFT_CENTER, EFFECTS[k].name, plan.bold(17.0), over(hue), c.width() - s - 20.0 * v);
             for (j, i) in list.iter().enumerate() {
-                item(ui, Rect::from_min_size(pos2(c.left() + w * (j / per) as f32, c.top() + head + line * (j % per) as f32), vec2(w, line)).shrink(1.0), *i, hue);
+                item(ui, Rect::from_min_size(pos2(c.left(), c.top() + head + line * j as f32), vec2(c.width(), line)), *i, hue);
             }
         }
         return;
     }
     // One at a time.
-    let fam = me_family(ui);
-    let mut now = fam.unwrap_or_else(|| cur.and_then(|i| all.iter().position(|(_, l)| l.contains(&i))).unwrap_or(0));
-    let left = 0.44 * r.width();
-    let h = r.height() / all.len() as f32;
-    for (k, (name, _)) in all.iter().enumerate() {
-        let c = Rect::from_min_size(pos2(r.left(), r.top() + h * k as f32), vec2(left, h)).shrink(1.0);
+    let key = egui::Id::new("family");
+    let now: usize = ui.ctx().data(|d| d.get_temp(key)).unwrap_or_else(|| me_kind(ctx));
+    let mut now = now.min(9);
+    let left = 0.36 * r.width();
+    let h = r.height() / 10.0;
+    for (k, e) in EFFECTS.iter().enumerate() {
+        let c = Rect::from_min_size(pos2(r.left(), r.top() + h * k as f32), vec2(left, h));
         let resp = ui.interact(c, ui.id().with(("family", k)), Sense::click());
         if resp.clicked() {
             now = k;
-            ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("family"), k));
+            ui.ctx().data_mut(|d| d.insert_temp(key, k));
         }
-        let hue = hues[k % 4];
-        ui.painter().rect_filled(c, CornerRadius::ZERO, if k == now { hue } else { pg.panel });
-        text(ui.painter(), pos2(c.left() + 6.0, c.center().y), Align2::LEFT_CENTER, name, plan.bold(15.0), if k == now { over(hue) } else { pg.text }, c.width() - 10.0);
+        let hue = pg.hue(k);
+        let (back, ink) = if k == now {
+            (hue, over(hue))
+        } else if resp.hovered() {
+            (mix(pg.panel, hue, 0.3), pg.text)
+        } else {
+            (pg.panel, pg.text)
+        };
+        ui.painter().rect_filled(c, CornerRadius::ZERO, back);
+        let s = 0.8 * h;
+        let sign = Rect::from_center_size(pos2(c.left() + 8.0 + 0.5 * s, c.center().y), vec2(s, s));
+        art::sign(ui.painter(), sign, Kind::of(k), ink, ink);
+        text(ui.painter(), pos2(sign.right() + 8.0, c.center().y), Align2::LEFT_CENTER, e.name, plan.bold(15.0), ink, c.width() - s - 18.0);
     }
-    let list = &all[now].1;
-    let h = r.height() / 8.0;
-    for (j, i) in list.iter().enumerate() {
-        item(ui, Rect::from_min_size(pos2(r.left() + left + 8.0, r.top() + h * j as f32), vec2(r.width() - left - 8.0, h)).shrink(1.0), *i, hues[now % 4]);
+    let h = (r.height() / most).min(64.0 * v);
+    for (j, i) in all[now].iter().enumerate() {
+        item(ui, Rect::from_min_size(pos2(r.left() + left + 5.0, r.top() + h * j as f32), vec2(r.width() - left - 5.0, h)).shrink2(vec2(0.0, 1.0)), *i, pg.hue(now));
     }
 }
 
-fn me_family(ui: &egui::Ui) -> Option<usize> {
-    ui.ctx().data(|d| d.get_temp(egui::Id::new("family")))
+fn me_kind(ctx: &Ctx) -> usize {
+    ctx.params().controls().kind as usize
 }

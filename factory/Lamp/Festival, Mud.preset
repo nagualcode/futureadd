@@ -1,0 +1,13 @@
+uuid = "16b5d616-b85e-5698-9138-93d345d11cf5"
+name = "Festival, Mud"
+category = "Lamp"
+author = "Jardim Sonoro"
+comment = "Slow and deep, the dry sound beside it."
+
+[params]
+effect = 7
+lamp_rate = 1.1
+lamp_depth = 0.85
+lamp_way = 0
+lamp_level = 1
+output = -1.7

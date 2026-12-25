@@ -1,0 +1,11 @@
+uuid = "72618bac-c3df-5c53-bacc-97f5a04b0702"
+name = "Bar Piano"
+category = "Detune"
+author = "Jardim Sonoro"
+comment = "Twenty-two cents flat, and nobody has called the man."
+
+[params]
+effect = 2
+detune_by = -22
+detune_level = 1
+output = -0.9

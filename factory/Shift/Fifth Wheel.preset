@@ -1,0 +1,9 @@
+uuid = "1dbbe3dd-0e0d-5240-86a4-395729e3f589"
+name = "Fifth Wheel"
+category = "Shift"
+author = "Jardim Sonoro"
+comment = "As it opens: a fifth above, a little under what you play."
+
+[params]
+effect = 1
+output = -2.5

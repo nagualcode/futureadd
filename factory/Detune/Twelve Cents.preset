@@ -1,0 +1,9 @@
+uuid = "c68714ef-de71-5612-9360-b895921bba9c"
+name = "Twelve Cents"
+category = "Detune"
+author = "Jardim Sonoro"
+comment = "As it opens: twelve cents flat, as loud as it gets."
+
+[params]
+effect = 2
+output = -0.8

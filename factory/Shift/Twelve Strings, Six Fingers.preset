@@ -1,0 +1,11 @@
+uuid = "e58a822a-4766-5a43-bfb1-54d9f73fde7c"
+name = "Twelve Strings, Six Fingers"
+category = "Shift"
+author = "Jardim Sonoro"
+comment = "An octave above, kept in the background."
+
+[params]
+effect = 1
+shift_by = 12
+shift_mix = 0.3
+output = -1.8

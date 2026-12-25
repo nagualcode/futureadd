@@ -1,0 +1,12 @@
+uuid = "8b014377-f6e2-5c4f-bf19-0750ab1be82f"
+name = "Slow Planet"
+category = "Spiral"
+author = "Jardim Sonoro"
+comment = "Ten seconds to a day."
+
+[params]
+effect = 5
+spiral_rate = 0.1
+spiral_ring = 0.75
+spiral_size = 10
+output = 1.4

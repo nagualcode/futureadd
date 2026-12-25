@@ -1,0 +1,14 @@
+uuid = "cf163c39-00f6-58a7-ba77-aaeb6261a60b"
+name = "Yeah"
+category = "Talk"
+author = "Jardim Sonoro"
+comment = "The other word, quicker."
+
+[params]
+effect = 6
+talk_word = 1
+talk_size = 20
+talk_sense = 0.65
+talk_rise = 0.4
+talk_fall = 1.8
+output = -0.4

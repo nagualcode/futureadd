@@ -1,0 +1,9 @@
+uuid = "593bed0d-cfa9-5c06-8421-a064ff55546f"
+name = "Aye"
+category = "Talk"
+author = "Jardim Sonoro"
+comment = "As it opens: aye, on every note."
+
+[params]
+effect = 6
+output = 0.6

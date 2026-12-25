@@ -1,0 +1,11 @@
+uuid = "4909f46a-62bb-5318-a330-466841fa13f5"
+name = "Wide Coat"
+category = "Detune"
+author = "Jardim Sonoro"
+comment = "Six cents flat, half as loud. One notices when it is taken off."
+
+[params]
+effect = 2
+detune_by = -6
+detune_level = 0.5
+output = -0.3

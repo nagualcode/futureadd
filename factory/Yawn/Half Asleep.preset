@@ -1,0 +1,12 @@
+uuid = "04a4ba45-ddac-582b-be14-7edb9db9fa86"
+name = "Half Asleep"
+category = "Yawn"
+author = "Jardim Sonoro"
+comment = "Both resonances on one spot. The slightest move wakes them."
+
+[params]
+effect = 4
+yawn_pedal = 0.5
+yawn_ring = 0.85
+yawn_size = 34
+output = 0.3

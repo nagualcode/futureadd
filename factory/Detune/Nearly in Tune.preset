@@ -1,0 +1,11 @@
+uuid = "e6a755d9-f0cf-58be-a136-717af7ee343c"
+name = "Nearly in Tune"
+category = "Detune"
+author = "Jardim Sonoro"
+comment = "Four cents. Leave it on."
+
+[params]
+effect = 2
+detune_by = 4
+detune_level = 0.7
+output = -0.6

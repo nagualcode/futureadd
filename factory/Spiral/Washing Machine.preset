@@ -1,0 +1,12 @@
+uuid = "41553f17-4de6-5918-8430-f0dc020a083a"
+name = "Washing Machine"
+category = "Spiral"
+author = "Jardim Sonoro"
+comment = "Third programme, no spin."
+
+[params]
+effect = 5
+spiral_rate = 2.3
+spiral_ring = 0.9
+spiral_size = 47
+output = -0.1

@@ -1,0 +1,11 @@
+uuid = "48ec4d26-f93d-5aae-827a-249681f1ee5f"
+name = "Steel Guitar, No Steel"
+category = "Bend"
+author = "Jardim Sonoro"
+comment = "A major third above. Heel down it is a second: move it slowly."
+
+[params]
+bend_way = 9
+bend_pedal = 1
+bend_mix = 0.5
+output = -3.1

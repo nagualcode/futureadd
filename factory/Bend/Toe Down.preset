@@ -1,0 +1,8 @@
+uuid = "adddffa4-7db7-515c-988f-c9e2a5846366"
+name = "Toe Down"
+category = "Bend"
+author = "Jardim Sonoro"
+comment = "As it opens: everything an octave up."
+
+[params]
+output = -1.1

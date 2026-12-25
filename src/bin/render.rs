@@ -1,36 +1,34 @@
 //! Offline ears.
 //!
-//! `futureadd-render levels`: rewrites src/dsp/levels.rs.
 //! `futureadd-render presets [dir]`: a table of what every preset measures,
 //! and the wavs, if told where.
-//! `futureadd-render full <dir>`: the presets with every control written out, for
-//! hosts that would otherwise keep what the last one left behind.
+//! `futureadd-render full <dir>`: the presets with every control written out,
+//! for hosts that would otherwise keep what the last one left behind.
 //! `futureadd-render speed`: how many times faster than time each preset runs.
+//! `futureadd-render raw <in> <out> <rate> <block> [control=value …]`: stereo
+//! 64-bit floats through the engine, for the bench in `tools/bench`.
 
-use futureadd::dsp::V;
-use futureadd::dsp::amp::{self, Amp};
-use futureadd::dsp::engine::Engine;
-use futureadd::dsp::stomp::{self, Stomp};
+use futureadd::dsp::engine::{Controls, Engine};
 use futureadd::hand;
-use futureadd::params::Controls;
+use futureadd::params::{self, FutureParams, KEYS};
 use futureadd::presets::{controls, library};
 use std::io::Write;
+use truce::prelude::*;
 
 const FS: f64 = 48_000.0;
 
-fn play(c: &Controls, x: &[f64], tail: f64) -> [Vec<f64>; 2] {
-    let mut e = Engine::new(FS);
-    let n = x.len() + (tail * FS) as usize;
-    let mut o = [Vec::with_capacity(n), Vec::with_capacity(n)];
-    for i in 0..n {
-        let y = e.step(c, 120.0, V::all(x.get(i).copied().unwrap_or(0.0)));
-        o[0].push(y.0[0]);
-        o[1].push(y.0[1]);
+fn play(c: &Controls, x: &[f32], tail: f64, fs: f64) -> [Vec<f32>; 2] {
+    let mut e = Engine::new(fs);
+    let mut l = x.to_vec();
+    l.resize(x.len() + (tail * fs) as usize, 0.0);
+    let mut r = l.clone();
+    for (l, r) in l.chunks_mut(256).zip(r.chunks_mut(256)) {
+        e.process(c, l, r);
     }
-    o
+    [l, r]
 }
 
-fn wav(path: &str, o: &[Vec<f64>; 2]) {
+fn wav(path: &str, o: &[Vec<f32>; 2]) {
     let mut d = Vec::new();
     let n = o[0].len() * 4;
     d.extend(b"RIFF");
@@ -51,58 +49,26 @@ fn wav(path: &str, o: &[Vec<f64>; 2]) {
     std::fs::File::create(path).and_then(|mut f| f.write_all(&d)).expect(path);
 }
 
-fn levels() {
-    let x = hand::guitar(FS);
-    let want = hand::loudness([&x, &x], FS) + 3.0;
-    let table = |name: &str, kinds: usize, f: &dyn Fn(usize, f64) -> Vec<f64>| {
-        let rows: Vec<String> = (0..kinds)
-            .map(|k| {
-                let r: Vec<String> = (0..5).map(|g| f(k, 0.25 * g as f64)).map(|y| format!("{:.1}", want - hand::loudness([&y, &y], FS))).collect();
-                format!("    [{}],", r.join(", "))
-            })
-            .collect();
-        format!("pub const {name}: [[f64; 5]; {kinds}] = [\n{}\n];\n", rows.join("\n"))
-    };
-    let through = |mut f: Box<dyn FnMut(&mut [V])>| -> Vec<f64> {
-        let mut b: Vec<V> = x.iter().map(|x| V::all(*x)).collect();
-        b.chunks_mut(futureadd::dsp::TICK).for_each(&mut f);
-        b.iter().map(|v| v.mid()).collect()
-    };
-    let old = include_str!("../dsp/levels.rs");
-    let (a, s) = (old.contains("STOMP: [[f64; 5]; 8] = [[0.0; 5]; 8]"), old.contains("AMP: [[f64; 5]; 12] = [[0.0; 5]; 12]"));
-    assert!(a && s, "set both tables back to zero first, or they would be measured through themselves");
-    let stomps = table("STOMP", stomp::KINDS, &|k, g| {
-        let mut p = Stomp::new(FS);
-        through(Box::new(move |b| p.run(b, k, g, 0.5)))
-    });
-    let amps = table("AMP", amp::KINDS, &|k, g| {
-        let mut p = Amp::new(FS);
-        through(Box::new(move |b| p.run(b, k, [g, 0.5, 0.5, 0.5, 0.4])))
-    });
-    let head = &old[..old.find("pub const").unwrap()];
-    std::fs::write("src/dsp/levels.rs", format!("{head}{stomps}\n{amps}")).unwrap();
+fn db(x: f32) -> f32 {
+    20.0 * x.max(1e-9).log10()
 }
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     match a.get(1).map(String::as_str) {
-        Some("levels") => levels(),
         Some("presets") => {
-            println!("name\tcategory\tlufs\tpeak\tcrest\tcentroid");
+            println!("name\tcategory\tlufs\tpeak");
+            let x = hand::guitar(FS);
+            let peak = |o: &[Vec<f32>; 2]| db(o.iter().flatten().fold(0.0f32, |m, x| m.max(x.abs())));
+            let dry = [x.clone(), x.clone()];
+            println!("(the guitar itself)\t-\t{:.2}\t{:.2}", hand::loudness([&dry[0], &dry[1]], FS), peak(&dry));
             for (i, p) in library().iter().enumerate() {
-                let x = hand::for_category(&p.category, FS);
-                let c = controls(p);
-                let o = play(&c, &x, if a.len() > 2 { 2.5 } else { 0.0 });
+                let o = play(&controls(p), &x, if a.len() > 2 { 0.5 } else { 0.0 }, FS);
                 let n = x.len();
-                let l = hand::loudness([&o[0][..n], &o[1][..n]], FS);
-                let peak = o.iter().flatten().fold(0.0f64, |m, x| m.max(x.abs()));
-                let rms = (o[0][..n].iter().map(|x| x * x).sum::<f64>() / n as f64).sqrt();
-                // Brightness, by the ratio of the slope to the thing itself.
-                let slope = (o[0][..n].windows(2).map(|w| (w[1] - w[0]).powi(2)).sum::<f64>() / n as f64).sqrt();
-                println!("{}\t{}\t{l:.2}\t{:.2}\t{:.1}\t{:.0}", p.name, p.category, 20.0 * peak.log10(), 20.0 * (peak / rms).log10(), slope / rms * FS / std::f64::consts::TAU);
+                println!("{}\t{}\t{:.2}\t{:.2}", p.name, p.category, hand::loudness([&o[0][..n], &o[1][..n]], FS), peak(&o));
                 if let Some(d) = a.get(2) {
                     std::fs::create_dir_all(d).unwrap();
-                    wav(&format!("{d}/{:02} {}.wav", i + 1, p.name), &o);
+                    wav(&format!("{d}/{:02} {} - {}.wav", i + 1, p.category, p.name), &o);
                 }
             }
         }
@@ -110,26 +76,26 @@ fn main() {
             let root = std::path::Path::new(a.get(2).expect("where to"));
             for (i, p) in library().iter().enumerate() {
                 // Numbered, so that a host lists them in our order.
-                let family = library().iter().take(i + 1).fold((0, ""), |(n, last), q| if q.category == last { (n, last) } else { (n + 1, &q.category) }).0;
+                let family = params::EFFECTS.iter().position(|e| *e == p.category).unwrap() + 1;
                 let dir = root.join(format!("{family:02} {}", p.category));
                 std::fs::create_dir_all(&dir).unwrap();
                 let mut t = format!("uuid = \"{}\"\nname = \"{}\"\ncategory = \"{}\"\nauthor = \"Jardim Sonoro\"\ncomment = \"{}\"\n\n[params]\n", p.uuid, p.name, p.category, p.comment);
-                for ((_, id), x) in futureadd::params::KEYS.iter().zip(&p.values) {
+                for ((_, id), x) in KEYS.iter().zip(&p.values) {
                     t += &format!("{} = {x:?}\n", u32::from(*id));
                 }
-                let name: String = p.name.chars().map(|c| if c == 'ã' { 'a' } else { c }).collect();
-                std::fs::write(dir.join(format!("{:02} {name}.preset", i + 1)), t).unwrap();
+                std::fs::write(dir.join(format!("{:02} {}.preset", i + 1, p.name.replace('\'', ""))), t).unwrap();
             }
         }
         Some("speed") => {
             let mut worst = (f64::MAX, "");
             let mut sum = 0.0;
+            let x = hand::guitar(FS);
             for p in library() {
-                let x = hand::guitar(FS);
                 let c = controls(p);
                 let t = std::time::Instant::now();
-                std::hint::black_box(play(&c, &x, 0.0));
+                std::hint::black_box(play(&c, &x, 0.0, FS));
                 let k = x.len() as f64 / FS / t.elapsed().as_secs_f64();
+                println!("{k:6.0}x  {} / {}", p.category, p.name);
                 sum += 1.0 / k;
                 if k < worst.0 {
                     worst = (k, &p.name);
@@ -137,6 +103,26 @@ fn main() {
             }
             println!("mean {:.0}x, slowest {:.0}x ({})", library().len() as f64 / sum, worst.0, worst.1);
         }
-        _ => eprintln!("futureadd-render levels | presets [dir] | full <dir> | speed"),
+        Some("raw") => {
+            let fs: f64 = a[4].parse().unwrap();
+            let block: usize = a[5].parse().unwrap();
+            let params = FutureParams::new();
+            for kv in &a[6..] {
+                let (k, v) = kv.split_once('=').expect("control=value");
+                let id = params::key_id(k).unwrap_or_else(|| panic!("no control is called {k}"));
+                params.set_plain(id.into(), v.parse().unwrap());
+            }
+            let c = params.controls();
+            let x: Vec<f64> = std::fs::read(&a[2]).unwrap().as_chunks::<8>().0.iter().map(|b| f64::from_le_bytes(*b)).collect();
+            let mut l: Vec<f32> = x.iter().step_by(2).map(|x| *x as f32).collect();
+            let mut r: Vec<f32> = x.iter().skip(1).step_by(2).map(|x| *x as f32).collect();
+            let mut e = Engine::new(fs);
+            for (l, r) in l.chunks_mut(block).zip(r.chunks_mut(block)) {
+                e.process(&c, l, r);
+            }
+            let o: Vec<u8> = l.iter().zip(&r).flat_map(|(l, r)| [f64::from(*l), f64::from(*r)]).flat_map(f64::to_le_bytes).collect();
+            std::fs::write(&a[3], o).unwrap();
+        }
+        _ => eprintln!("futureadd-render presets [dir] | full <dir> | speed | raw <in> <out> <rate> <block> [control=value …]"),
     }
 }

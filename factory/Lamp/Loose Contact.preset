@@ -1,0 +1,13 @@
+uuid = "15000826-f984-5a9f-a1ba-4b81411cfb17"
+name = "Loose Contact"
+category = "Lamp"
+author = "Jardim Sonoro"
+comment = "As fast as it breathes."
+
+[params]
+effect = 7
+lamp_rate = 6.3
+lamp_depth = 0.5
+lamp_way = 1
+lamp_level = 1
+output = 1.5

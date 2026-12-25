@@ -1,0 +1,11 @@
+uuid = "f155cd3e-1ac1-52a6-a424-33eb478cecfe"
+name = "Two Octaves and a Siren"
+category = "Bend"
+author = "Jardim Sonoro"
+comment = "Rock the treadle and the neighbours come out."
+
+[params]
+bend_way = 1
+bend_pedal = 1
+bend_mix = 1
+output = -2.6

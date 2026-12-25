@@ -1,0 +1,11 @@
+uuid = "2d0ff92e-d42f-5931-80c1-8cdf30e89051"
+name = "Eighths at 120"
+category = "Steps"
+author = "Jardim Sonoro"
+comment = "Four a second."
+
+[params]
+effect = 8
+steps_rate = 4
+steps_reach = 0.55
+output = -8.4

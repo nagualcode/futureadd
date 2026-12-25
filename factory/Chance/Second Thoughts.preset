@@ -1,0 +1,11 @@
+uuid = "20b0ec20-8a04-56c4-a609-7569d5ca18f8"
+name = "Second Thoughts"
+category = "Chance"
+author = "Jardim Sonoro"
+comment = "Not quite three a second."
+
+[params]
+effect = 9
+chance_rate = 2.7
+chance_reach = 0.5
+output = 8.5

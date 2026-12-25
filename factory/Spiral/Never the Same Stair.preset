@@ -1,0 +1,9 @@
+uuid = "ad85ae96-e96f-5ba1-a58d-3d53d81b69cb"
+name = "Never the Same Stair"
+category = "Spiral"
+author = "Jardim Sonoro"
+comment = "As it opens: up, and up, and up."
+
+[params]
+effect = 5
+output = 0.2

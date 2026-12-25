@@ -1,0 +1,11 @@
+uuid = "a3a2ac9c-bbbb-5528-8fe3-07ed3361acf3"
+name = "Slow Lift"
+category = "Steps"
+author = "Jardim Sonoro"
+comment = "One floor a second, in no order."
+
+[params]
+effect = 8
+steps_rate = 1
+steps_reach = 0.85
+output = -8.6

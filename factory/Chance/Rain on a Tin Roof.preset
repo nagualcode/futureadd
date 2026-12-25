@@ -1,0 +1,12 @@
+uuid = "95db2d0a-90b5-5bc7-9f73-2566efe077d4"
+name = "Rain on a Tin Roof"
+category = "Chance"
+author = "Jardim Sonoro"
+comment = "Ten a second and half of what you play."
+
+[params]
+effect = 9
+chance_rate = 10
+chance_reach = 0.5
+blend = 0.7
+output = 6.2

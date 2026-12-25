@@ -1,0 +1,13 @@
+uuid = "cc76a35b-0cdd-5122-9260-acd2a82ad0cd"
+name = "Monks"
+category = "Harmony"
+author = "Jardim Sonoro"
+comment = "Fourths below, whatever the key. Candles not included."
+
+[params]
+effect = 3
+harmony_by = 4
+harmony_key = 10
+harmony_scale = 2
+harmony_mix = 0.5
+output = -2.7

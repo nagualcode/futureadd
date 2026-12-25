@@ -1,0 +1,14 @@
+uuid = "9253b020-9907-5b76-b75d-a3468c9b9886"
+name = "Robots' Choir Practice"
+category = "Talk"
+author = "Jardim Sonoro"
+comment = "Short, exact, all of them at once."
+
+[params]
+effect = 6
+talk_word = 0
+talk_size = 5
+talk_sense = 0.85
+talk_rise = 0.25
+talk_fall = 0.7
+output = 0.7

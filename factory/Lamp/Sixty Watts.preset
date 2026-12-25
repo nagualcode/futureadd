@@ -1,0 +1,8 @@
+uuid = "29b57189-3b1e-5f6d-8d36-04280a2b7c2e"
+name = "Sixty Watts"
+category = "Lamp"
+author = "Jardim Sonoro"
+comment = "As it opens."
+
+[params]
+effect = 7

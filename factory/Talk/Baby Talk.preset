@@ -1,0 +1,14 @@
+uuid = "8e2420df-3c36-530d-8782-3f0ba5c813ec"
+name = "Baby Talk"
+category = "Talk"
+author = "Jardim Sonoro"
+comment = "A very small mouth."
+
+[params]
+effect = 6
+talk_word = 0
+talk_size = 0
+talk_sense = 0.7
+talk_rise = 0.16
+talk_fall = 0.5
+output = 5.6

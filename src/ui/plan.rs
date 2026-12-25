@@ -1,7 +1,7 @@
 //! Where everything is, for whatever window there is.
 
-use super::{FIGURES, MIN_TEXT};
-use egui::{FontFamily, FontId, Pos2, Rect, pos2, vec2};
+use super::MIN_TEXT;
+use egui::{FontFamily, FontId, Rect, pos2, vec2};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Form {
@@ -11,54 +11,40 @@ pub enum Form {
     Strip,
 }
 
-/// Centre and radius of each figure, on a wall of the size given.
-type Hang = ((f32, f32), [(f32, f32, f32); FIGURES], (f32, f32), (f32, f32));
-
-#[rustfmt::skip]
-const WIDE: Hang = ((1180.0, 480.0), [
-    (78.0, 262.0, 36.0), (182.0, 158.0, 50.0), (270.0, 336.0, 46.0), (386.0, 172.0, 58.0), (560.0, 244.0, 106.0),
-    (744.0, 146.0, 66.0), (790.0, 356.0, 48.0), (896.0, 236.0, 56.0), (1010.0, 124.0, 54.0), (1082.0, 312.0, 74.0), (420.0, 378.0, 42.0),
-], (6.0, 318.0), (1174.0, 180.0));
-#[rustfmt::skip]
-const TALL: Hang = ((640.0, 600.0), [
-    (64.0, 150.0, 30.0), (170.0, 98.0, 42.0), (286.0, 158.0, 38.0), (412.0, 106.0, 48.0), (424.0, 306.0, 92.0),
-    (214.0, 290.0, 56.0), (78.0, 372.0, 38.0), (166.0, 486.0, 46.0), (328.0, 508.0, 48.0), (532.0, 500.0, 66.0), (566.0, 150.0, 38.0),
-], (6.0, 200.0), (634.0, 590.0));
-#[rustfmt::skip]
-const STRIP: Hang = ((700.0, 374.0), [
-    (46.0, 124.0, 24.0), (128.0, 74.0, 34.0), (214.0, 140.0, 30.0), (312.0, 74.0, 38.0), (446.0, 132.0, 72.0),
-    (606.0, 78.0, 44.0), (636.0, 216.0, 32.0), (540.0, 292.0, 36.0), (398.0, 292.0, 36.0), (238.0, 280.0, 50.0), (92.0, 268.0, 32.0),
-], (5.0, 160.0), (150.0, 366.0));
-
 #[derive(Clone, Copy, Debug)]
 pub struct Plan {
     pub all: Rect,
     pub form: Form,
     /// Points to a unit of the drawing.
     pub u: f32,
+    /// The same for things people touch and read: they do not shrink as fast
+    /// as pictures.
+    pub v: f32,
     pub logo: Rect,
     pub preset: Rect,
     pub tools: [Rect; 2],
-    pub wall: Rect,
-    /// Where the preset says what it is.
-    pub words: Rect,
-    pub figures: [(Pos2, f32); FIGURES],
-    pub enter: Pos2,
-    pub leave: Pos2,
+    /// The ten effects. `beside`: their names stand beside their signs.
+    pub rail: [Rect; 10],
+    pub beside: bool,
+    pub stage: Rect,
     pub panel: Rect,
     pub who: Rect,
-    pub picks: Rect,
-    pub dials: Rect,
-    /// The same, when there is nothing to choose beside them.
-    pub wide_dials: Rect,
-    pub house: Rect,
-    pub rule: bool,
-    /// Largest a dial gets, across.
-    pub disc: f32,
+    /// `who` is a line and not a column.
+    pub line: bool,
+    pub tiles: Rect,
+    pub house: [Rect; 2],
 }
 
 fn at(x: f32, y: f32, w: f32, h: f32) -> Rect {
     Rect::from_min_size(pos2(x, y), vec2(w.max(1.0), h.max(1.0)))
+}
+
+/// `r` cut into `cols` × `rows`, the edges on whole points.
+fn cut(r: Rect, cols: usize, rows: usize, i: usize) -> Rect {
+    let x = |i: usize| (r.left() + r.width() * i as f32 / cols as f32).round();
+    let y = |i: usize| (r.top() + r.height() * i as f32 / rows as f32).round();
+    let (c, l) = (i % cols, i / cols);
+    Rect::from_min_max(pos2(x(c), y(l)), pos2(x(c + 1), y(l + 1)))
 }
 
 impl Plan {
@@ -72,134 +58,171 @@ impl Plan {
             Form::Wide
         };
         let u = match form {
-            Form::Wide => (w / 1180.0).min(h / 740.0),
+            Form::Wide => (w / 1080.0).min(h / 680.0),
             Form::Tall => (w / 640.0).min(h / 1080.0),
             Form::Strip => (w / 1400.0).min(h / 420.0),
         }
         .clamp(0.35, 2.6);
-        // Things people touch and read do not shrink as fast as pictures.
-        let v = u.max(0.72);
+        let v = u.max(0.74);
         let (l, t) = (all.left(), all.top());
-        let m = 20.0 * u;
-        let tool = 34.0 * v;
-        let bar_h = 54.0 * v;
-        let tools = |y: f32, right: f32| [at(right - 2.0 * tool, y, tool, bar_h), at(right - tool, y, tool, bar_h)];
-        let (logo, preset, tools, wall, hang, panel) = match form {
+        let m = 16.0 * u;
+        let tool = 36.0 * v;
+        let bar = (50.0 * v).round();
+        let gap = 5.0 * v;
+        let tools = |y: f32, right: f32| [at(right - 2.0 * tool, y, tool, bar), at(right - tool, y, tool, bar)];
+        let mid = (0.34 * w).clamp(170.0, 420.0 * v);
+        let logo = at(l + m, t, 0.5 * (w - mid) - m, bar);
+        let preset = at(all.center().x - 0.5 * mid, t, mid, bar);
+        match form {
             Form::Wide => {
-                let panel_h = (190.0 * v).min(0.46 * h);
-                let mid = (0.34 * w).max(170.0);
-                let logo_w = 0.5 * (w - mid) - m;
-                (at(l + m, t, logo_w, bar_h), at(all.center().x - 0.5 * mid, t, mid, bar_h), tools(t, all.right() - m), Rect::from_min_max(pos2(l, t), pos2(all.right(), all.bottom() - panel_h)), &WIDE, at(l, all.bottom() - panel_h, w, panel_h))
+                let rail_w = (146.0 * v).round();
+                let rail = at(l, t + bar, rail_w, h - bar);
+                let left = rail.right();
+                let line = w - rail_w < 760.0 * v;
+                let panel_h = ((if line { 214.0 } else { 198.0 } * v).min(0.47 * h)).round();
+                let panel = Rect::from_min_max(pos2(left, all.bottom() - panel_h), all.max);
+                let stage = Rect::from_min_max(pos2(left, t + bar), pos2(all.right(), panel.top()));
+                let p = panel.shrink(gap);
+                let house_w = (if line { 84.0 } else { 134.0 } * v).max(0.1 * p.width());
+                let house = at(p.right() - house_w, p.top(), house_w, p.height());
+                let (who, tiles) = if line {
+                    let who = at(p.left(), p.top(), house.left() - gap - p.left(), 32.0 * v);
+                    (who, Rect::from_min_max(pos2(p.left(), who.bottom() + gap), pos2(house.left() - gap, p.bottom())))
+                } else {
+                    let who = at(p.left(), p.top(), 164.0 * v, p.height());
+                    (who, Rect::from_min_max(pos2(who.right() + gap, p.top()), pos2(house.left() - gap, p.bottom())))
+                };
+                Self { all, form, u, v, logo, preset, tools: tools(t, all.right() - 0.5 * m), rail: std::array::from_fn(|i| cut(rail, 1, 10, i)), beside: true, stage, panel, who, line, tiles, house: Self::pile(house, gap) }
             }
             Form::Tall => {
-                let panel_h = (400.0 * v).min(0.52 * h);
-                (at(l + m, t, w - 2.0 * m - 2.2 * tool, bar_h), at(l + m, t + bar_h - 5.0 * v.min(1.0), w - 2.0 * m, 44.0 * v), tools(t, all.right() - m), Rect::from_min_max(pos2(l, t), pos2(all.right(), all.bottom() - panel_h)), &TALL, at(l, all.bottom() - panel_h, w, panel_h))
+                let logo = at(l + m, t, w - 2.0 * m - 2.2 * tool, bar);
+                let preset = at(l + m, t + bar - 4.0 * v, w - 2.0 * m, 42.0 * v);
+                let rail = at(l, preset.bottom() + 4.0 * v, w, (78.0 * v).round());
+                let panel_h = (414.0 * v).min(0.50 * h).round();
+                let panel = Rect::from_min_max(pos2(l, all.bottom() - panel_h), all.max);
+                let stage = Rect::from_min_max(pos2(l, rail.bottom().round()), pos2(all.right(), panel.top()));
+                let p = panel.shrink(gap + 0.3 * m);
+                let who = at(p.left(), p.top(), p.width(), 36.0 * v);
+                let foot = at(p.left(), p.bottom() - 82.0 * v, p.width(), 82.0 * v);
+                let half = 0.5 * (foot.width() - gap);
+                let house = [at(foot.left(), foot.top(), half, foot.height()), at(foot.left() + half + gap, foot.top(), half, foot.height())];
+                let tiles = Rect::from_min_max(pos2(p.left(), who.bottom() + gap), pos2(p.right(), foot.top() - gap));
+                Self { all, form, u, v, logo, preset, tools: tools(t, all.right() - 0.5 * m), rail: std::array::from_fn(|i| cut(rail, 10, 1, i)), beside: false, stage, panel, who, line: true, tiles, house }
             }
             Form::Strip => {
-                let split = l + 0.5 * w;
-                (at(l + m, t, 170.0 * v, bar_h), at(l + m + 176.0 * v, t, (split - l - m - 176.0 * v - 2.4 * tool).max(120.0), bar_h), tools(t, split - 0.5 * m), Rect::from_min_max(all.min, pos2(split, all.bottom())), &STRIP, Rect::from_min_max(pos2(split, t), all.max))
+                let rail = at(l, t + bar, (276.0 * v).min(0.27 * w).round(), h - bar);
+                let split = (rail.right() + 0.40 * w).round();
+                let stage = Rect::from_min_max(pos2(rail.right(), t + bar), pos2(split, all.bottom()));
+                let panel = Rect::from_min_max(pos2(split, t + bar), all.max);
+                let p = panel.shrink(gap);
+                let house = at(p.right() - 96.0 * v, p.top(), 96.0 * v, p.height());
+                let who = at(p.left(), p.top(), house.left() - gap - p.left(), 34.0 * v);
+                let tiles = Rect::from_min_max(pos2(p.left(), who.bottom() + gap), pos2(house.left() - gap, p.bottom()));
+                // Two columns, read downwards.
+                let rail: [Rect; 10] = std::array::from_fn(|i| cut(rail, 2, 5, (i % 5) * 2 + i / 5));
+                Self { all, form, u, v, logo, preset, tools: tools(t, all.right() - 0.5 * m), rail, beside: true, stage, panel, who, line: true, tiles, house: Self::pile(house, gap) }
             }
-        };
-        // The picture keeps its distances sideways and up and down apart,
-        // its shapes never: a disc is a disc in any window.
-        let ((gw, gh), spots, enter, leave) = *hang;
-        let head = match form {
-            Form::Wide => 0.0,
-            Form::Tall => bar_h + 20.0 * v,
-            Form::Strip => 34.0 * v,
-        };
-        let air = if form == Form::Wide { 26.0 * (v - u) / 0.37 } else { 0.0 };
-        let area = Rect::from_min_max(pos2(wall.left(), wall.top() + head + air), wall.max);
-        let (sx, sy) = (area.width() / gw, area.height() / gh);
-        let s = sx.min(sy).min(1.25 * sx.min(sy));
-        let put = |x: f32, y: f32| pos2(area.left() + sx * x, area.top() + sy * y);
-        let figures = spots.map(|(x, y, r)| (put(x, y), r * s));
-        let words = match form {
-            Form::Wide => at(l + m, t + bar_h + 4.0 * u, 215.0 * u, if u > 0.8 { 60.0 * u } else { 1.0 }),
-            _ => at(l, t, 1.0, 1.0),
-        };
-        let pad = 18.0 * u;
-        let p = panel.shrink2(vec2(m, pad.min(0.07 * panel.height())));
-        let (who, picks, dials, wide_dials, house) = match form {
-            Form::Wide => {
-                let who = at(p.left(), p.top(), (0.115 * w).max(92.0 * v), p.height());
-                let house_w = (0.185 * w).max(118.0);
-                let house = at(p.right() - house_w, p.top(), house_w, p.height());
-                let left = who.right() + 6.0 * u;
-                let room = house.left() - 22.0 * u - left;
-                let picks = at(left, p.top(), 0.46 * room, p.height());
-                let dials = at(picks.right() + 14.0 * u, p.top(), room - 0.46 * room - 14.0 * u, p.height());
-                (who, picks, dials, at(left, p.top(), room, p.height()), house)
-            }
-            Form::Tall => {
-                let who = at(p.left(), p.top(), p.width(), 38.0 * v);
-                let rest = p.bottom() - who.bottom() - 8.0 * v;
-                let house_w = (0.17 * p.width()).max(64.0);
-                let house = at(p.right() - house_w, p.top(), house_w, p.height());
-                let left = p.width() - house_w - 18.0 * u;
-                let picks = at(p.left(), who.bottom() + 8.0 * v, left, 0.48 * rest);
-                let dials = at(p.left(), picks.bottom() + 8.0 * v, left, 0.52 * rest - 8.0 * v);
-                (at(who.left(), who.top(), left, who.height()), picks, dials, at(p.left(), who.bottom() + 8.0 * v, left, 0.72 * rest), house)
-            }
-            Form::Strip => {
-                let house_w = (0.13 * p.width()).max(56.0);
-                let house = at(p.right() - house_w, p.top(), house_w, p.height());
-                let left = p.width() - house_w - 20.0 * u;
-                let who = at(p.left(), p.top(), left, 38.0 * v);
-                let rest = p.bottom() - who.bottom() - 6.0 * v;
-                let picks = at(p.left(), who.bottom() + 6.0 * v, left, 0.5 * rest);
-                let dials = at(p.left(), picks.bottom() + 6.0 * v, left, 0.5 * rest - 6.0 * v);
-                (who, picks, dials, at(p.left(), who.bottom() + 6.0 * v, left, rest), house)
-            }
-        };
-        Self { all, form, u, logo, preset, tools, wall, words, figures, enter: put(enter.0, enter.1), leave: put(leave.0, leave.1), panel, who, picks, dials, wide_dials, house, rule: true, disc: 78.0 * v }
+        }
+    }
+
+    fn pile(r: Rect, gap: f32) -> [Rect; 2] {
+        let h = 0.5 * (r.height() - gap);
+        [at(r.left(), r.top(), r.width(), h), at(r.left(), r.top() + h + gap, r.width(), h)]
     }
 
     pub fn font(&self, size: f32) -> FontId {
         FontId::new((size * self.u).max(MIN_TEXT), FontFamily::Proportional)
     }
+    /// Type for things that are touched: it shrinks as slowly as they do.
+    pub fn font_v(&self, size: f32) -> FontId {
+        FontId::new((size * self.v).max(MIN_TEXT), FontFamily::Proportional)
+    }
     pub fn bold(&self, size: f32) -> FontId {
-        FontId::new((size * self.u).max(13.0), FontFamily::Name("name".into()))
+        FontId::new((size * self.u).max(12.0), FontFamily::Name("name".into()))
     }
+}
 
-    /// Height of a dial's name, and the air over it.
-    pub fn label(&self) -> f32 {
-        1.4 * (14.0 * self.u).max(MIN_TEXT) + 5.0 * self.u.max(0.7)
+/// Lays controls side by side, in one row or more: each wants so much width
+/// and so much height (points). The split that squeezes the worst off of them
+/// least.
+pub fn rows(area: Rect, gap: f32, want: &[(f32, f32)]) -> Vec<Rect> {
+    let n = want.len();
+    let mut best: (f32, Vec<Rect>) = (-1.0, Vec::new());
+    // Every way of breaking n controls into rows, kept in their order.
+    for breaks in 0..1u32 << (n - 1) {
+        let mut lines: Vec<Vec<usize>> = vec![vec![0]];
+        for i in 1..n {
+            if breaks >> (i - 1) & 1 == 1 {
+                lines.push(vec![i]);
+            } else if let Some(l) = lines.last_mut() {
+                l.push(i);
+            }
+        }
+        if lines.len() > 3 {
+            continue;
+        }
+        let tall: Vec<f32> = lines.iter().map(|l| l.iter().map(|i| want[*i].1).fold(0.0, f32::max)).collect();
+        let room = area.height() - gap * (lines.len() - 1) as f32;
+        let k = room / tall.iter().sum::<f32>();
+        let (mut out, mut y, mut worst) = (Vec::new(), area.top(), k);
+        for (line, tall) in lines.iter().zip(&tall) {
+            let h = k * tall;
+            let wide: f32 = line.iter().map(|i| want[*i].0).sum();
+            let s = (area.width() - gap * (line.len() - 1) as f32) / wide;
+            worst = worst.min(s);
+            let mut x = area.left();
+            for i in line {
+                let w = s * want[*i].0;
+                out.push(Rect::from_min_size(pos2(x, y), vec2(w, h)));
+                x += w + gap;
+            }
+            y += h + gap;
+        }
+        // Fewer rows, unless more are clearly better.
+        let score = worst.min(1.6) - 0.06 * lines.len() as f32;
+        if score > best.0 {
+            best = (score, out);
+        }
     }
-
-    /// As many abreast as makes them largest.
-    pub fn dial_cols(&self, area: Rect, n: usize) -> usize {
-        let size = |cols: usize| {
-            let rows = n.div_ceil(cols) as f32;
-            (0.8 * area.width() / cols as f32).min(area.height() / rows - self.label()).min(self.disc)
-        };
-        (1..=n).rev().max_by(|a, b| size(*a).total_cmp(&(size(*b) + 0.5))).unwrap_or(n)
-    }
+    best.1
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use egui::Pos2;
 
-    pub const SIZES: [(f32, f32); 12] = [(1180.0, 740.0), (480.0, 380.0), (600.0, 1000.0), (900.0, 900.0), (1400.0, 420.0), (640.0, 1080.0), (820.0, 1180.0), (640.0, 480.0), (800.0, 600.0), (1920.0, 1080.0), (480.0, 900.0), (1024.0, 640.0)];
+    pub const SIZES: [(f32, f32); 13] = [(1080.0, 680.0), (480.0, 380.0), (600.0, 1000.0), (900.0, 900.0), (1400.0, 420.0), (640.0, 1080.0), (820.0, 1180.0), (640.0, 480.0), (800.0, 600.0), (1920.0, 1080.0), (480.0, 900.0), (1024.0, 640.0), (1100.0, 380.0)];
 
     #[test]
     fn everything_is_inside_and_nothing_overlaps() {
         for (w, h) in SIZES {
             let p = Plan::new(Rect::from_min_size(Pos2::ZERO, vec2(w, h)));
-            for (n, r) in [("logo", p.logo), ("preset", p.preset), ("light", p.tools[0]), ("hush", p.tools[1]), ("who", p.who), ("picks", p.picks), ("dials", p.dials), ("wide", p.wide_dials), ("house", p.house)] {
-                assert!(p.all.expand(0.5).contains_rect(r), "{w}x{h}: {n} {r:?}");
-            }
-            for (a, b) in [(p.logo, p.preset), (p.preset, p.tools[0]), (p.picks, p.dials), (p.dials, p.house), (p.who, p.picks), (p.wide_dials, p.house)] {
-                let o = a.intersect(b);
-                assert!(o.width() <= 0.5 || o.height() <= 6.5, "{w}x{h}: {a:?} {b:?}");
-            }
-            for (i, (c, r)) in p.figures.iter().enumerate() {
-                assert!(p.wall.expand(1.0).contains_rect(Rect::from_center_size(*c, vec2(2.0 * r, 2.0 * r))), "{w}x{h}: figure {i} leaves the wall");
-                for (d, s) in &p.figures[i + 1..] {
-                    assert!(c.distance(*d) > r + s, "{w}x{h}: figure {i} meets another");
+            let mut parts = vec![("logo", p.logo), ("preset", p.preset), ("light", p.tools[0]), ("mute", p.tools[1]), ("stage", p.stage), ("who", p.who), ("tiles", p.tiles), ("blend", p.house[0]), ("output", p.house[1])];
+            parts.extend(p.rail.iter().map(|r| ("rail", *r)));
+            for (i, (n, a)) in parts.iter().enumerate() {
+                assert!(p.all.expand(0.5).contains_rect(*a), "{w}x{h}: {n} {a:?}");
+                for (m, b) in &parts[i + 1..] {
+                    let o = a.intersect(*b);
+                    assert!(o.width() <= 0.6 || o.height() <= 4.5, "{w}x{h}: {n} {a:?} on {m} {b:?}");
                 }
             }
+            for r in p.rail {
+                assert!(r.width() >= 46.0 && r.height() >= 27.0, "{w}x{h}: hard to hit {r:?}");
+            }
+            assert!(p.stage.width() * p.stage.height() > 0.17 * w * h, "{w}x{h}: hardly a stage {:?}", p.stage);
         }
+    }
+
+    #[test]
+    fn rows_fill_their_area() {
+        let area = Rect::from_min_size(pos2(3.0, 5.0), vec2(600.0, 180.0));
+        for want in [vec![(100.0, 100.0)], vec![(200.0, 90.0), (80.0, 90.0), (80.0, 90.0), (80.0, 90.0)], vec![(300.0, 90.0); 5]] {
+            let r = rows(area, 6.0, &want);
+            assert_eq!(r.len(), want.len());
+            let all = r.iter().fold(Rect::NOTHING, |a, b| a.union(*b));
+            assert!((all.min - area.min).length() < 0.1 && (all.max - area.max).length() < 0.1, "{all:?}");
+        }
+        assert!(rows(area, 6.0, &[(300.0, 60.0); 4]).iter().any(|r| r.top() > area.top()), "too wide for one row");
     }
 }

@@ -1,0 +1,9 @@
+uuid = "75f77729-6218-54ce-a98e-9729f454b16d"
+name = "Toe Heavy"
+category = "Yawn"
+author = "Jardim Sonoro"
+comment = "As it opens. It wants a foot, or a line of automation."
+
+[params]
+effect = 4
+output = -2.0

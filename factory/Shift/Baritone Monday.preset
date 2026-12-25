@@ -1,0 +1,11 @@
+uuid = "a698b91c-e3df-5f80-9399-e5e99fa956ae"
+name = "Baritone Monday"
+category = "Shift"
+author = "Jardim Sonoro"
+comment = "The whole guitar a fourth down. The strings stay as they are."
+
+[params]
+effect = 1
+shift_by = -5
+shift_mix = 1
+output = 0.4

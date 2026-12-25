@@ -1,0 +1,13 @@
+uuid = "c1e0e5ba-3916-5c45-aab0-740d5037ccea"
+name = "Sixths by the River"
+category = "Harmony"
+author = "Jardim Sonoro"
+comment = "A sixth below in G major."
+
+[params]
+effect = 3
+harmony_by = 2
+harmony_key = 3
+harmony_scale = 0
+harmony_mix = 0.45
+output = -2.4

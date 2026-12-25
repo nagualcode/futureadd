@@ -1,0 +1,12 @@
+uuid = "1de2baeb-0679-5a57-818b-7c17385415da"
+name = "Corkscrew"
+category = "Spiral"
+author = "Jardim Sonoro"
+comment = "All the ring there is."
+
+[params]
+effect = 5
+spiral_rate = 0.45
+spiral_ring = 1
+spiral_size = 22
+output = -0.7

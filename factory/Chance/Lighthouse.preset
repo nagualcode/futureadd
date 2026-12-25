@@ -1,0 +1,11 @@
+uuid = "546d89a5-11e9-5433-a9eb-c4ef0c7328fe"
+name = "Lighthouse"
+category = "Chance"
+author = "Jardim Sonoro"
+comment = "One a second, a long way up."
+
+[params]
+effect = 9
+chance_rate = 1
+chance_reach = 1
+output = 11.0

@@ -1,0 +1,14 @@
+uuid = "77458480-347f-50e3-93e9-5344b4dcc37f"
+name = "Grandfather"
+category = "Talk"
+author = "Jardim Sonoro"
+comment = "A large one, and time."
+
+[params]
+effect = 6
+talk_word = 0
+talk_size = 40
+talk_sense = 0.6
+talk_rise = 0.9
+talk_fall = 3
+output = -1.3

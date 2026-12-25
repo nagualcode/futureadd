@@ -1,0 +1,13 @@
+uuid = "1386a17d-7dc7-5260-b378-9fc5ad24b0b5"
+name = "Festa Junina"
+category = "Harmony"
+author = "Jardim Sonoro"
+comment = "Thirds in D, as two brothers sing them."
+
+[params]
+effect = 3
+harmony_by = 8
+harmony_key = 10
+harmony_scale = 0
+harmony_mix = 0.5
+output = -3.0

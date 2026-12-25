@@ -1,0 +1,11 @@
+uuid = "522b2805-2dd6-5f0a-a099-13952f5f6399"
+name = "Railway Arch"
+category = "Yawn"
+author = "Jardim Sonoro"
+comment = "A large hollow place and a train that does not come."
+
+[params]
+effect = 4
+yawn_pedal = 0.68
+yawn_ring = 0.95
+yawn_size = 47

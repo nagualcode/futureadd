@@ -1,0 +1,11 @@
+uuid = "47f0281b-34c1-55bf-bc92-97156d2779a4"
+name = "Twin Sister"
+category = "Detune"
+author = "Jardim Sonoro"
+comment = "Nine cents sharp, and she knows it."
+
+[params]
+effect = 2
+detune_by = 9
+detune_level = 0.85
+output = -0.6

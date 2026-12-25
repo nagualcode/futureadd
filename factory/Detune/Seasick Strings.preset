@@ -1,0 +1,11 @@
+uuid = "c9dbb669-6416-5750-aef5-564bd6b40d7d"
+name = "Seasick Strings"
+category = "Detune"
+author = "Jardim Sonoro"
+comment = "All the way. Look at the horizon."
+
+[params]
+effect = 2
+detune_by = 24
+detune_level = 1
+output = -0.8

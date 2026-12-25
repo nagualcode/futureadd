@@ -1,0 +1,13 @@
+uuid = "afd12046-2f84-5fa7-be93-574b626252f5"
+name = "Night Light"
+category = "Lamp"
+author = "Jardim Sonoro"
+comment = "So slow that one doubts it."
+
+[params]
+effect = 7
+lamp_rate = 0.5
+lamp_depth = 0.35
+lamp_way = 0
+lamp_level = 0.8
+output = 0.6

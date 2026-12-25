@@ -1,8 +1,8 @@
 [package]
 name = "futureadd"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
-description = "FutureAdd: a colour machine for guitars, keys and voices, hung on a wall"
+description = "FutureAdd: ten effects of an old guitar processor, written again"
 authors = ["Jardim Sonoro", "nagualcode"]
 license = "MIT"
 repository = "https://github.com/nagualcode/futureadd"

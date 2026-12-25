@@ -1,0 +1,12 @@
+uuid = "942c39b3-b681-54b9-be0f-870fb3c76473"
+name = "Cupped Hands"
+category = "Yawn"
+author = "Jardim Sonoro"
+comment = "Hardly rings. Useful all evening."
+
+[params]
+effect = 4
+yawn_pedal = 0.3
+yawn_ring = 0.3
+yawn_size = 26
+output = 0.6

@@ -1,0 +1,13 @@
+uuid = "ce167609-d2a0-5b5d-ae0d-dd92d863256b"
+name = "Seaside Vibrato"
+category = "Lamp"
+author = "Jardim Sonoro"
+comment = "No dry sound: it bends and does not swirl."
+
+[params]
+effect = 7
+lamp_rate = 4.6
+lamp_depth = 0.25
+lamp_way = 1
+lamp_level = 1
+output = 1.6

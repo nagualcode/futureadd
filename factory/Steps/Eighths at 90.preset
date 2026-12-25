@@ -1,0 +1,11 @@
+uuid = "16aa9ce5-3f4b-51c2-b2a5-87ee73d44828"
+name = "Eighths at 90"
+category = "Steps"
+author = "Jardim Sonoro"
+comment = "Three a second, and they do not climb far."
+
+[params]
+effect = 8
+steps_rate = 3
+steps_reach = 0.35
+output = -8.4

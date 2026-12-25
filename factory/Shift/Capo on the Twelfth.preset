@@ -1,0 +1,11 @@
+uuid = "0467efd1-99c2-5e32-a4ea-c44037b493ac"
+name = "Capo on the Twelfth"
+category = "Shift"
+author = "Jardim Sonoro"
+comment = "The whole guitar an octave up, for small hands."
+
+[params]
+effect = 1
+shift_by = 12
+shift_mix = 1
+output = -1.1

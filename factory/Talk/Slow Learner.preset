@@ -1,0 +1,14 @@
+uuid = "3e33bcf5-7340-59ec-b466-aa98dab85768"
+name = "Slow Learner"
+category = "Talk"
+author = "Jardim Sonoro"
+comment = "It gets there. Play long notes."
+
+[params]
+effect = 6
+talk_word = 1
+talk_size = 30
+talk_sense = 0.7
+talk_rise = 1.7
+talk_fall = 4.5
+output = 2.1

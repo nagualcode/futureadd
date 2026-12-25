@@ -1,0 +1,11 @@
+uuid = "aee3a838-3ee1-5d2d-ae25-63b4e54e51c1"
+name = "Organ Loft"
+category = "Shift"
+author = "Jardim Sonoro"
+comment = "An octave and a fifth above, as one of the pipes does."
+
+[params]
+effect = 1
+shift_by = 19
+shift_mix = 0.35
+output = -2.7
