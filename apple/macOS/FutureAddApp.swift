@@ -162,7 +162,7 @@ final class FutureAddStandaloneHost: ObservableObject {
         io.route = route
         devices = AudioDevices.all().filter { !$0.uid.hasPrefix("com.jardimsonoro.futureadd.io") }
         // Silent from the first sample if the way in is the microphone next to the
-        // loudspeaker: an amplifier turned up would howl.
+        // loudspeaker: it would howl, and here an octave higher.
         guardAgainstHowl(input: resolveInput(), output: resolveOutput())
         io.onDeviceChange = { [weak self] in
             Task { @MainActor in self?.scheduleRebuild() }

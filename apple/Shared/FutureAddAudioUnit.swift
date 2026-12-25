@@ -307,8 +307,8 @@ public final class FutureAddAudioUnit: AUAudioUnit {
     }
 
     public override var tailTime: TimeInterval {
-        // The echo can sing for as long as it is let.
-        return 60.0
+        // The longest that anything rings here.
+        return 0.25
     }
 
     public override var isRenderingOffline: Bool {

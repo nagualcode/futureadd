@@ -30,7 +30,7 @@
             <array>
                 <dict>
                     <key>description</key>
-                    <string>A colour machine for guitars, keys and voices</string>
+                    <string>Ten effects of an old guitar processor, written again</string>
                     <key>factoryFunction</key>
                     <string>FutureAddAUViewController</string>
                     <key>manufacturer</key>

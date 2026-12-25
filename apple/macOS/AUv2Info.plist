@@ -34,7 +34,7 @@
             <key>name</key>
             <string>Jardim Sonoro: FutureAdd</string>
             <key>description</key>
-            <string>A colour machine for guitars, keys and voices</string>
+            <string>Ten effects of an old guitar processor, written again</string>
             <key>version</key>
             <integer>@AUVERSION@</integer>
             <key>factoryFunction</key>

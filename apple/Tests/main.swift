@@ -8,18 +8,24 @@ import Foundation
 func fail(_ s: String) -> Never { print("FAIL: \(s)"); exit(1) }
 func code(_ s: String) -> OSType { s.utf8.reduce(0) { ($0 << 8) | OSType($1) } }
 let rate = 48_000.0
-let late = 16 // samples the engine reports
+let late = 0 // samples the engine reports
 
-/// Everything off, so that what comes out is what went in.
+/// Switched off, so that what comes out is what went in.
 func wire(_ au: AUAudioUnit) {
     guard let tree = au.parameterTree else { fail("no parameters") }
     print("parameters:", tree.allParameters.count, "| presets:", au.factoryPresets?.count ?? 0, "| latency:", au.latency * rate)
-    if tree.allParameters.count != 60 { fail("sixty parameters expected") }
-    if (au.factoryPresets?.count ?? 0) != 72 { fail("seventy-two presets expected") }
-    for (name, value) in [("Amp On", 0), ("Cabinet", 11), ("Reverb On", 0)] as [(String, AUValue)] {
-        guard let p = tree.allParameters.first(where: { $0.displayName == name }) else { fail("no \(name)") }
-        p.value = value
-    }
+    if tree.allParameters.count != 34 { fail("thirty-four parameters expected") }
+    if (au.factoryPresets?.count ?? 0) != 60 { fail("sixty presets expected") }
+    if au.latency != 0 { fail("nothing here is late") }
+    guard let p = tree.allParameters.first(where: { $0.displayName == "On" }) else { fail("no switch") }
+    p.value = 0
+}
+
+/// How much of a frequency there is, in radians a sample.
+func much(_ x: [Float], _ w: Double) -> Double {
+    var (a, b) = (0.0, 0.0)
+    for (i, v) in x.enumerated() { a += Double(v) * cos(w * Double(i)); b += Double(v) * sin(w * Double(i)) }
+    return 2 * (a * a + b * b).squareRoot() / Double(max(x.count, 1))
 }
 
 func tone(_ i: Int) -> Float { Float(0.2 * sin(Double(i) * 0.05) + 0.1 * sin(Double(i) * 0.31)) }
@@ -100,7 +106,7 @@ func outside() {
     }
     let unit = node!
     print("out of process:", unit.auAudioUnit.isLoadedInProcess ? "NO, in process" : "yes", unit.auAudioUnit.audioUnitName ?? "?")
-    func play(_ setUp: (AUAudioUnit) -> Void) -> (Float, Float) {
+    func play(_ setUp: (AUAudioUnit) -> Void) -> (Float, Float, [Float]) {
         let fmt = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 2)!
         let engine = AVAudioEngine(), player = AVAudioPlayerNode()
         engine.attach(player)
@@ -119,21 +125,27 @@ func outside() {
         player.play()
         let out = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: 512)!
         var (a, b, k): (Float, Float, Float) = (0, 0, 0)
+        var heard: [Float] = []
         while engine.manualRenderingSampleTime < 90_000 {
             guard (try? engine.renderOffline(512, to: out)) == .success else { fail("render") }
             if engine.manualRenderingSampleTime > 48_000 {
-                for i in 0..<Int(out.frameLength) { let v = out.floatChannelData![0][i]; a += v * v; k += 1 }
+                for i in 0..<Int(out.frameLength) { let v = out.floatChannelData![0][i]; a += v * v; k += 1; heard.append(v) }
             }
         }
         for i in 48_000..<90_000 { b += tone(i) * tone(i) }
         engine.stop()
         engine.detach(unit)
-        return ((a / k).squareRoot(), (b / 42_000).squareRoot())
+        return ((a / k).squareRoot(), (b / 42_000).squareRoot(), heard)
     }
-    let (o, i) = play(wire)
+    let (o, i, _) = play(wire)
     print("out of process, as a wire: in", i, "out", o)
     if abs(o / i - 1) > 0.02 { fail("the wire is broken") }
-    let (p, _) = play { $0.currentPreset = $0.factoryPresets![25] }
+    // The first preset is an octave up: 0.05 radians a sample become 0.1.
+    let (_, _, up) = play { $0.currentPreset = $0.factoryPresets![0] }
+    let (was, now) = (much(up, 0.05), much(up, 0.1))
+    print("an octave up: \(was) left where it was, \(now) an octave higher")
+    if !(now > 0.1 && now > 10 * was) { fail("that is not an octave") }
+    let (p, _, _) = play { $0.currentPreset = $0.factoryPresets![25] }
     print("out of process, preset \(unit.auAudioUnit.currentPreset?.name ?? "?"):", p)
     if !(p > 0.01 && p < 1) { fail("the preset does not sound") }
 }
