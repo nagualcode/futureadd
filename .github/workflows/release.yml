@@ -45,22 +45,25 @@ jobs:
       - name: In this process, with awkward hosts
         run: ./apple/test-macos.sh
       - name: Hang it on this wall
+        timeout-minutes: 3
         run: |
           ./install.sh target/apple/FutureAdd.app
           open /Applications/FutureAdd.app || true
-          sleep 8
+          sleep 12
           pluginkit -m -v -p com.apple.AudioUnit-UI | grep -i futureadd
-          # The registrar takes its time.
-          for i in $(seq 1 30); do auval -a 2>/dev/null | grep FtAd && break; sleep 3; done
-      - name: What macOS says, if it did not turn up
-        run: |
-          auval -a 2>/dev/null | grep FtAd && exit 0
-          codesign -dvv --entitlements - /Applications/FutureAdd.app/Contents/PlugIns/FutureAddAUv3.appex || true
-          log show --last 5m --style compact --predicate 'eventMessage CONTAINS[c] "futureadd" OR process == "AudioComponentRegistrar"' | tail -60 || true
-      - name: auval
-        run: auval -strict -v aufx FtAd JdSn
       - name: Out of this process, as a DAW does
-        run: target/apple/host-out out
+        timeout-minutes: 3
+        run: perl -e 'alarm 120; exec @ARGV' target/apple/host-out out
+      - name: auval
+        timeout-minutes: 6
+        run: perl -e 'alarm 300; exec @ARGV' auval -strict -v aufx FtAd JdSn
+      - name: What macOS says, if it went wrong
+        if: failure()
+        timeout-minutes: 3
+        run: |
+          pgrep -lf 'FutureAdd|auval|AudioComponentRegistrar' || true
+          for p in $(pgrep -f FutureAddAUv3); do sample "$p" 2 -mayDie 2>/dev/null | head -70; done
+          log show --last 4m --style compact --predicate 'eventMessage CONTAINS[c] "futureadd" OR process == "AudioComponentRegistrar"' | grep -v tccd | tail -70 | cut -c1-400 || true
       - name: Look at it
         if: always()
         run: |
