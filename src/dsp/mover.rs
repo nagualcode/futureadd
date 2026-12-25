@@ -11,9 +11,11 @@
 //!
 //! One thing is not kept. The original clips the level at full scale and then
 //! turns a negative half round; the one number that has no opposite, -8,
-//! stays -8, so for one sample its meter reads less than nothing. A note
-//! whose first peak is downwards and over -6 dB can start its word a few
-//! milliseconds late there. Here it does not.
+//! stays -8, so for one sample its meter reads less than nothing. Peaks over
+//! -6 dBFS that point downwards are not seen there: a word in eighty begins up
+//! to 2 ms later, and with SENS at its end a held note says it more often.
+//! Here they are seen. (To have it: `if LEVEL * x <= -FULL`, the level is
+//! -FULL and not FULL.)
 
 use super::{RATE, q};
 

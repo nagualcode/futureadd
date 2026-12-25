@@ -15,7 +15,7 @@ Written December 2026, for 0.2.0.
 
 ## Waiting for a decision of the owner
 
-- [ ] The overflow in the meter of Talk (README, *left out*). Three lines, if it is wanted.
+- [ ] The overflow in the meter of Talk (README, *left out*). Three lines, if it is wanted. One word in sixty differs in loud playing; many more with `Sense` at 100% and a held note.
 - [ ] The murmur of Chance, −75 dBFS and less. Whole numbers instead of floating point in one filter.
 - [ ] AUv2 and AUv3 carry the same codes; which one should a machine have?
 
@@ -28,6 +28,7 @@ Written December 2026, for 0.2.0.
 - [ ] Signing with a Developer ID, and notarisation. Until then `install.sh` is needed.
 - [ ] VoiceOver over the canvas. The parameters are there for the host; the drawing is silent.
 - [ ] Saving presets inside the editor. Hosts save their own.
+- [ ] A window that can be resized in the Audio Unit v2. The framework pins it.
 
 ## Not planned
 

@@ -44,6 +44,8 @@ The build is not notarised by Apple. The script takes the quarantine label off; 
 | Half moon, top right | Paper, blue, night |
 | Loudspeaker, top right | Mute |
 
+The Audio Unit v2 has a window of 1080 × 680 and keeps it. The app and its AUv3 follow theirs, from 480 × 380 up, lying or standing.
+
 ![The ten](docs/ten.png)
 
 | Effect | What it does | Controls |
@@ -96,7 +98,7 @@ No unit was ever on the bench. Nothing here has been compared with a recording o
 | **Harmony** | −150 … −138 | The same | How often the box looks up the note. Ours looks every 16 samples; the original whenever its other processor comes round, and we do not know how often that is. On a fast line the second voice may arrive a few milliseconds earlier here |
 | **Yawn** | −123 … −104 | Rounding | Nothing we can think of |
 | **Spiral** | −112 … −70 | The original's clock is cut to 28 bits, so ours runs away from it by some millionths: a quarter of a degree in a minute, at the speed it opens with | Nothing |
-| **Talk** | −130 … −92 | Rounding | The sound, no. **How hard you have to hit, yes**: see line 1 below |
+| **Talk** | −130 … −92 | Rounding. The original's meter has a fault above −6 dBFS, held off here: see *left out* | The sound, no. **How hard you have to hit, yes**: see line 1 below |
 | **Lamp** | −99 … −74 | The original's rounding, and our parabola between ticks | Nothing we can think of |
 | **Steps** | −101 … −88 | Rounding, after the first throw. During it the original's filter is still finding its numbers | Nothing |
 | **Chance** | −57 … −32 | Not ours: the original's filter is so narrow and so low that cutting every sum to 28 bits adds a murmur, −75 to −87 dBFS, in the filter's own band and under its own sound. Done in whole numbers ours is the same bit for bit, murmur included. We left the murmur out | Whether you miss the murmur |
@@ -124,7 +126,7 @@ What was **left out** on purpose:
 
 - **Talk's balance**, which only panned.
 - **Tap tempo and the box's own LFOs** on parameters. Your DAW has better ones.
-- **An overflow in Talk's meter.** A downward peak above −6 dBFS reads as less than nothing for one sample, so a loud note that starts downwards may say its word a few milliseconds late. It is a fault, one can only just measure it, and putting it in is three lines. The owner decides.
+- **An overflow in Talk's meter.** A downward peak above −6 dBFS reads as less than nothing for one sample. We gave both meters the same guitar, bass, voice, drums and chord, with peaks at −3 and −0.5 dBFS. With `Sense` between 65 and 90%, 1,957 of 1,983 words begin at the same sample; 25 come up to 2.2 ms later in the original, one is missing there and five are said once more. With `Sense` at 100% and something held, a voice or a bass, the original stammers where ours says one word: up to seven words more for every ten. It is a fault, and putting it in is three lines. The owner decides. (The comparison above holds it off, so that it measures the rest.)
 
 ### The machine
 
@@ -194,7 +196,9 @@ One core of a 2.3 GHz Xeon, 48 kHz, blocks of 256, a guitar playing without a pa
 | Memory of the sound, an instance | 1,640 KB | | **27 KB** |
 | Pictures a second while nothing sounds | 60 | | **0.5** |
 
-So the worst of them takes 0.14% of a core, and an idle one nothing you can find. What was done, and why it is allowed:
+So the worst of them takes 0.14% of a core, and an idle one nothing you can find. The window costs more than the sound: on GitHub's virtual Mac, open and moving, 6 to 18% of a core with the test host included, and 2% in silence. Closed, it costs nothing.
+
+What was done, and why it is allowed:
 
 - **Ticks.** Controls are looked at every 16 samples and gains go in straight lines between. The lamp's filters follow a parabola through three points of every tick, at worst 74 dB under working them out every sample.
 - **Tables where a filter jumps.** At other rates the band-pass of Steps and Chance is moved once, at 65 places, instead of at every sample.
@@ -214,6 +218,7 @@ What was **not** done: the ear of the shifter could be faster in floating point.
 - **Something that begins in the middle of a wave gets it slowly** (`Engine::entry`). Narrow filters turn an edge into a note.
 - **`golden.rs` is for 44.1 kHz.** At any other rate there is nothing to be the same as.
 - **Never call `request_repaint_after`** in the window. See above.
+- **The Audio Unit v2 cannot be resized**, whatever the editor says it can do. The framework pins it, because hosts disagree about how it is done. A host that makes its own window smaller cuts the picture.
 - **A parameter's id is made of its field name.** Rename one and every project forgets it. Add as many as you like.
 - **The same component code as 0.1.0.** On purpose, and it will surprise somebody.
 
@@ -283,7 +288,7 @@ python3 tools/gen_params.py               # the one list of controls
 python3 tools/gen_presets.py              # the presets
 ```
 
-GitHub builds both after every push, installs them on a Mac, and has `auval` and a small host in Swift try them.
+GitHub builds both after every push, installs them on a Mac, and has `auval` and a small host in Swift try them. The host also opens the window of the Audio Unit v2, plays through it and photographs all ten effects: the pictures are the artifact `look` of every run.
 
 ## Licence
 
