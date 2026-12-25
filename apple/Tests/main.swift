@@ -203,9 +203,10 @@ func look(_ folder: String) {
     let factory = unsafeBitCast(maker.init(), to: WindowMaker.self)
     guard let view = factory.view(for: unit.audioUnit, size: NSSize(width: 960, height: 604)) else { fail("no view") }
     print("a view of", view.frame.size, "from", name)
-    let window = NSWindow(contentRect: NSRect(x: 20, y: 40, width: 960, height: 604), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+    // As hosts do: the window takes the size of the view. In this format the
+    // view keeps the size it was born with; a smaller window would cut it.
+    let window = NSWindow(contentRect: NSRect(origin: NSPoint(x: 0, y: 30), size: view.frame.size), styleMask: [.titled, .closable], backing: .buffered, defer: false)
     window.contentView = view
-    window.setContentSize(NSSize(width: 960, height: 604))
     window.makeKeyAndOrderFront(nil)
     app.activate(ignoringOtherApps: true)
 
